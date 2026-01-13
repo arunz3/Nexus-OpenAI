@@ -187,6 +187,7 @@ function App() {
         onToggleSidebar={toggleSidebar}
         siteCount={siteUrls.length}
         onFileUpload={setPendingFile}
+        selectedFile={pendingFile}
       />
 
       <SettingsModal
