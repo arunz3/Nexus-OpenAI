@@ -9,6 +9,7 @@ interface ChatInputProps {
     onVoiceToggle: () => void;
     isListening: boolean;
     onFileUpload: (file: File | null) => void;
+    selectedFile: File | null;
 }
 
 export function ChatInput({
@@ -17,11 +18,11 @@ export function ChatInput({
     onSend,
     onVoiceToggle,
     isListening,
-    onFileUpload
+    onFileUpload,
+    selectedFile
 }: ChatInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Auto-resize textarea
@@ -42,16 +43,28 @@ export function ChatInput({
     const handleSend = () => {
         if (!query.trim() && !selectedFile) return;
         onSend();
-        setSelectedFile(null); // Clear file after sending (mock)
+        // File clearing is handled by parent via onSuccess usually, 
+        // but if we want to optimistic clear, we call onFileUpload(null).
+        // However, App.tsx handles clearing after mutation. 
+        // We should just trust props.
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            setSelectedFile(file);
             onFileUpload(file);
         }
+        // Check this: we need to reset value to allow re-selecting same file if it was cleared externally
+        // But we can't do it here easily immediately if we want `onChange` to trigger again.
+        // Better: reset value when `selectedFile` becomes null.
     };
+
+    // Effect to clear input if selectedFile is null
+    useEffect(() => {
+        if (!selectedFile && fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    }, [selectedFile]);
 
     return (
         <div className="w-full max-w-2xl mx-auto px-4">
@@ -64,7 +77,6 @@ export function ChatInput({
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
                             onClick={() => {
-                                setSelectedFile(null);
                                 onFileUpload(null);
                             }}
                             className="p-1 hover:bg-[var(--hover-bg)] rounded-full transition-colors"
