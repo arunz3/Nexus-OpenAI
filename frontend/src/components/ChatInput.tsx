@@ -54,7 +54,7 @@ export function ChatInput({
 
     return (
         <div className="w-full max-w-2xl mx-auto px-4">
-            <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-[24px] p-2.5 shadow-xl relative transition-all ring-1 ring-black/5 dark:ring-white/5">
+            <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-[24px] p-2.5 shadow-xl relative transition-all ring-1 ring-[var(--ring-color)]">
 
                 {/* Selected File Preview */}
                 {selectedFile && (
@@ -63,7 +63,7 @@ export function ChatInput({
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
                             onClick={() => setSelectedFile(null)}
-                            className="p-1 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors"
+                            className="p-1 hover:bg-[var(--hover-bg)] rounded-full transition-colors"
                         >
                             <X className="w-3 h-3 opacity-50" />
                         </button>
@@ -76,7 +76,7 @@ export function ChatInput({
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Ask Zayo anything..."
-                    className="w-full bg-transparent text-[var(--text-color)] placeholder:text-zinc-500 text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
+                    className="w-full bg-transparent text-[var(--text-color)] placeholder:text-[var(--text-secondary)] text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
                     rows={1}
                 />
 
@@ -91,12 +91,12 @@ export function ChatInput({
                         />
                         <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="p-2 rounded-full text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all opacity-60 hover:opacity-100"
+                            className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] transition-all opacity-60 hover:opacity-100"
                             title="Attach PDF"
                         >
                             <Paperclip className="w-4 h-4" />
                         </button>
-                        <button className="p-2 rounded-full text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all opacity-60 hover:opacity-100">
+                        <button className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] transition-all opacity-60 hover:opacity-100">
                             <Plus className="w-4 h-4" />
                         </button>
                     </div>
@@ -106,7 +106,7 @@ export function ChatInput({
                             onClick={onVoiceToggle}
                             className={cn(
                                 "p-2 rounded-full transition-all",
-                                isListening ? "bg-red-500 text-white animate-pulse" : "text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 opacity-60 hover:opacity-100"
+                                isListening ? "bg-red-500 text-white animate-pulse" : "text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] opacity-60 hover:opacity-100"
                             )}
                         >
                             <Mic className="w-4 h-4" />
@@ -116,7 +116,7 @@ export function ChatInput({
                             disabled={!query.trim() && !selectedFile}
                             className={cn(
                                 "p-2.5 rounded-full transition-all",
-                                (query.trim() || selectedFile) ? "bg-[var(--color-zayo-orange)] text-white hover:bg-[var(--color-zayo-orange-hover)] shadow-lg" : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 opacity-50"
+                                (query.trim() || selectedFile) ? "bg-[var(--color-zayo-orange)] text-white hover:bg-[var(--color-zayo-orange-hover)] shadow-lg" : "bg-[var(--input-bg)] text-[var(--text-secondary)] opacity-50"
                             )}
                         >
                             <Send className="w-4 h-4" />
@@ -126,7 +126,7 @@ export function ChatInput({
             </div>
 
             {/* Disclaimer */}
-            <div className="text-center mt-2.5 text-[8px] font-bold text-zinc-500 opacity-30 tracking-[0.3em] uppercase">
+            <div className="text-center mt-2.5 text-[8px] font-bold text-[var(--text-secondary)] opacity-30 tracking-[0.3em] uppercase">
                 Zayo Confidential • Private Intelligence v2.0
             </div>
         </div>

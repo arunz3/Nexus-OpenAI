@@ -15,7 +15,9 @@ function App() {
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [siteUrl, setSiteUrl] = useState('');
-  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
+    return (localStorage.getItem('theme') as any) || 'dark';
+  });
 
   // Theme Effect
   useEffect(() => {
@@ -28,7 +30,9 @@ function App() {
     } else {
       root.classList.add(theme);
     }
+    localStorage.setItem('theme', theme);
   }, [theme]);
+
 
   // Responsive Sidebar State
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
@@ -104,9 +108,7 @@ function App() {
 
   const handleDeleteSession = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (confirm("Delete this chat?")) {
-      deleteMutation.mutate(id);
-    }
+    deleteMutation.mutate(id);
   };
 
   const handleSend = () => {

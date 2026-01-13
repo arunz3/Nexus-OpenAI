@@ -31,10 +31,27 @@ export function Sidebar({
     onToggle
 }: SidebarProps) {
     const [searchTerm, setSearchTerm] = useState('');
+    const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
 
     const filteredSessions = sessions.filter(session =>
         session.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    const handleDeleteClick = (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        setDeletingSessionId(id);
+    };
+
+    const confirmDelete = (e: React.MouseEvent, id: string) => {
+        e.stopPropagation();
+        onDeleteSession(e, id);
+        setDeletingSessionId(null);
+    };
+
+    const cancelDelete = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setDeletingSessionId(null);
+    };
 
     return (
         <>
@@ -57,13 +74,13 @@ export function Sidebar({
                         <img
                             src="https://www.zayo.com/wp-content/uploads/zayo-logo-orange-1920x620.png"
                             alt="Zayo Logo"
-                            className="h-6 w-auto object-contain"
+                            className="h-6 w-auto object-contain transition-all duration-300 dark:brightness-110"
                         />
-                        <span className="text-[10px] font-bold text-zinc-500 tracking-widest uppercase ml-0.5 opacity-60">GenAI Assistant</span>
+                        <span className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase ml-0.5 opacity-60">GenAI Assistant</span>
                     </div>
                     <button
                         onClick={onToggle}
-                        className="md:hidden p-2 hover:bg-zinc-200 dark:hover:bg-zinc-900 rounded-xl text-zinc-500"
+                        className="md:hidden p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)]"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -81,13 +98,13 @@ export function Sidebar({
 
                     {/* Search Input */}
                     <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500 group-hover:text-zinc-400 transition-colors" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[var(--text-color)] transition-colors" />
                         <input
                             type="text"
                             placeholder="Search history..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-transparent border border-[var(--border-color)] focus:border-orange-500/50 rounded-xl py-2 pl-9 pr-3 text-xs outline-none text-[var(--text-color)] placeholder:text-zinc-600 transition-all"
+                            className="w-full bg-transparent border border-[var(--border-color)] focus:border-orange-500/50 rounded-xl py-2 pl-9 pr-3 text-xs outline-none text-[var(--text-color)] placeholder:text-[var(--text-secondary)] transition-all"
                         />
                     </div>
                 </div>
@@ -96,7 +113,7 @@ export function Sidebar({
                 <div className="px-3 pb-4 flex-1 overflow-y-auto scrollbar-none">
                     {/* Filtered Chats List */}
                     <div className="pt-2">
-                        <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-3 opacity-50 flex items-center justify-between">
+                        <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] mb-3 opacity-50 flex items-center justify-between">
                             <span>Recent History</span>
                             {searchTerm && <span className="text-[8px] bg-orange-500/10 text-orange-500 px-1.5 py-0.5 rounded-full">{filteredSessions.length}</span>}
                         </div>
@@ -109,7 +126,7 @@ export function Sidebar({
                                         className={cn(
                                             "group relative flex items-center gap-2 px-3 py-2.5 text-sm rounded-xl cursor-pointer transition-all border border-transparent",
                                             currentSessionId === session.id
-                                                ? "bg-white dark:bg-zinc-900 text-[var(--text-color)] font-bold shadow-sm border-[var(--border-color)]"
+                                                ? "bg-[var(--card-bg)] text-[var(--text-color)] font-bold shadow-sm border-[var(--border-color)]"
                                                 : "text-[var(--text-color)] opacity-50 hover:bg-[var(--hover-bg)] hover:opacity-100"
                                         )}
                                     >
@@ -117,17 +134,36 @@ export function Sidebar({
                                             {session.title}
                                         </div>
 
-                                        <button
-                                            onClick={(e) => onDeleteSession(e, session.id)}
-                                            className="absolute right-2 opacity-0 group-hover:opacity-100 p-1 hover:text-red-500 transition-all"
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
+                                        {deletingSessionId === session.id ? (
+                                            <div className="absolute right-2 flex items-center gap-1.5 animate-in slide-in-from-right-2 duration-200">
+                                                <button
+                                                    onClick={(e) => confirmDelete(e, session.id)}
+                                                    className="p-1 hover:text-red-500 transition-colors"
+                                                    title="Confirm"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                                </button>
+                                                <button
+                                                    onClick={cancelDelete}
+                                                    className="p-1 hover:text-[var(--text-color)] transition-colors"
+                                                    title="Cancel"
+                                                >
+                                                    <X className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                onClick={(e) => handleDeleteClick(e, session.id)}
+                                                className="absolute right-2 opacity-0 group-hover:opacity-100 p-1 hover:text-red-500 transition-all text-[var(--text-secondary)]"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                        )}
                                     </div>
                                 ))
                             ) : (
                                 <div className="px-3 py-10 text-center">
-                                    <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest opacity-40">No matches found</div>
+                                    <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-widest opacity-40">No matches found</div>
                                 </div>
                             )}
                         </div>
@@ -145,9 +181,9 @@ export function Sidebar({
                         </div>
                         <div className="flex-1 text-left">
                             <div className="text-sm font-bold text-[var(--text-color)]">Athul</div>
-                            <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">Admin User</div>
+                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">Admin User</div>
                         </div>
-                        <Settings className="w-4 h-4 text-zinc-400 group-hover:text-[var(--text-color)] group-hover:rotate-90 transition-all duration-300" />
+                        <Settings className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--text-color)] group-hover:rotate-90 transition-all duration-300" />
                     </button>
                 </div>
             </div>

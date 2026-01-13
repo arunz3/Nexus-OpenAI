@@ -15,7 +15,7 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
     return (
         <div className={cn(
             "w-full py-6 md:py-10 transition-colors",
-            isBot ? "bg-[var(--sidebar-bg)]/30 backdrop-blur-sm" : ""
+            isBot ? "bg-[var(--chat-bot-bg)]/50 backdrop-blur-sm" : ""
         )}>
             <div className="max-w-4xl mx-auto px-4 md:px-6 flex gap-4 md:gap-6">
                 {/* Avatar */}
@@ -30,9 +30,9 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
 
                 {/* Content Area */}
                 <div className="flex-1 overflow-hidden">
-                    <div className="text-[10px] font-bold text-zinc-500 tracking-widest uppercase mb-4 opacity-50 flex items-center gap-2">
+                    <div className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase mb-4 opacity-50 flex items-center gap-2">
                         {isBot ? `GENAI • ${modelName}` : 'ADMIN • ATHUL'}
-                        {isBot && <span className="px-1.5 py-0.5 bg-zinc-800 rounded text-[8px] text-zinc-400">RAG ENABLED</span>}
+                        {isBot && <span className="px-1.5 py-0.5 bg-[var(--input-bg)] border border-[var(--border-color)] rounded text-[8px] text-[var(--text-secondary)]">RAG ENABLED</span>}
                     </div>
 
                     <div className="prose prose-zinc dark:prose-invert max-w-none text-[var(--text-color)] leading-loose text-[15.5px] font-medium selection:bg-orange-500/20">
@@ -47,7 +47,7 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
                             {msg.citations.map((cite, cIdx) => (
                                 <div
                                     key={cIdx}
-                                    className="bg-[var(--card-bg)] text-zinc-500 text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-orange-500/30 transition-colors"
+                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-orange-500/30 transition-colors"
                                 >
                                     Source: {cite}
                                 </div>

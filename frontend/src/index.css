@@ -14,22 +14,32 @@
 :root {
   --bg-color: #ffffff;
   --text-color: #09090b;
-  --sidebar-bg: #f9fafb;
-  --border-color: #e5e7eb;
-  --input-bg: #f3f4f6;
+  --text-secondary: #71717a;
+  --sidebar-bg: #f8fafc;
+  --border-color: #e2e8f0;
+  --input-bg: #f1f5f9;
   --card-bg: #ffffff;
-  --hover-bg: #f3f4f6;
+  --hover-bg: #f1f5f9;
+  --modal-overlay: rgba(0, 0, 0, 0.4);
+  --accent-color: #EB720C;
+  --ring-color: rgba(0, 0, 0, 0.05);
+  --chat-bot-bg: #f8fafc;
   color-scheme: light;
 }
 
 :root.dark {
   --bg-color: #09090b;
   --text-color: #f4f4f5;
+  --text-secondary: #a1a1aa;
   --sidebar-bg: #0d0d0d;
   --border-color: #1a1a1a;
   --input-bg: #18181b;
   --card-bg: #0d0d0d;
-  --hover-bg: #111111;
+  --hover-bg: #141414;
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+  --accent-color: #EB720C;
+  --ring-color: rgba(255, 255, 255, 0.05);
+  --chat-bot-bg: #111111;
   color-scheme: dark;
 }
 
@@ -51,5 +61,5 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors;
+  @apply bg-zinc-300 dark:bg-zinc-800 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-700 transition-colors;
 }

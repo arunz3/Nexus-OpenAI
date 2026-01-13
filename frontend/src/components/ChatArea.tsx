@@ -113,9 +113,9 @@ export function ChatArea({
                         <ChevronDown className="w-3.5 h-3.5 opacity-50" />
                     </button>
                     {showModelMenu && (
-                        <div className="absolute top-full left-0 mt-3 w-screen max-w-[calc(100vw-3rem)] sm:w-72 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden py-2 z-50 animate-in fade-in zoom-in-95 duration-200 ring-4 ring-black/5 dark:ring-white/5 transition-colors">
+                        <div className="absolute top-full left-0 mt-3 w-screen max-w-[calc(100vw-3rem)] sm:w-72 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden py-2 z-50 animate-in fade-in zoom-in-95 duration-200 ring-4 ring-[var(--ring-color)] transition-colors">
                             <div className="px-4 pb-2 pt-1">
-                                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.2em] px-1 line-clamp-1">Select Model</span>
+                                <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] px-1 line-clamp-1">Select Model</span>
                             </div>
                             {MODELS.map(m => (
                                 <button
@@ -125,7 +125,7 @@ export function ChatArea({
                                 >
                                     <div className="flex-1 pr-3">
                                         <div className="text-[var(--text-color)] text-sm font-bold group-hover:text-[var(--color-zayo-orange)] transition-colors">{m.name}</div>
-                                        <div className="text-zinc-500 text-[10px] uppercase font-semibold tracking-tighter mt-0.5 line-clamp-1">{m.description}</div>
+                                        <div className="text-[var(--text-secondary)] text-[10px] uppercase font-semibold tracking-tighter mt-0.5 line-clamp-1">{m.description}</div>
                                     </div>
                                     {model === m.id && <Check className="w-4 h-4 text-[var(--color-zayo-orange)] shrink-0" />}
                                 </button>
@@ -172,7 +172,7 @@ export function ChatArea({
                                 <button
                                     key={i}
                                     onClick={() => setQuery(s.label + ": " + s.sub)}
-                                    className="text-left bg-zinc-50 dark:bg-zinc-900/40 border border-[var(--border-color)] hover:border-orange-500/40 rounded-2xl p-4 transition-all group hover:bg-[var(--hover-bg)] shadow-sm"
+                                    className="text-left bg-[var(--input-bg)]/40 border border-[var(--border-color)] hover:border-orange-500/40 rounded-2xl p-4 transition-all group hover:bg-[var(--hover-bg)] shadow-sm"
                                 >
                                     <div className="flex items-center gap-3 mb-1.5">
                                         <div className="w-7 h-7 bg-orange-500/5 rounded-lg flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-all text-orange-600">
@@ -180,7 +180,7 @@ export function ChatArea({
                                         </div>
                                         <div className="text-[var(--text-color)] font-bold text-xs transition-colors">{s.label}</div>
                                     </div>
-                                    <div className="text-zinc-500 text-[10px] leading-snug font-medium line-clamp-2 opacity-60 group-hover:opacity-100">{s.sub}</div>
+                                    <div className="text-[var(--text-secondary)] text-[10px] leading-snug font-medium line-clamp-2 opacity-60 group-hover:opacity-100">{s.sub}</div>
                                 </button>
                             ))}
                         </div>
@@ -193,15 +193,15 @@ export function ChatArea({
                         ))}
 
                         {loading && (
-                            <div className="w-full py-8 md:py-12 bg-[var(--sidebar-bg)]/20">
+                            <div className="w-full py-8 md:py-12 bg-[var(--chat-bot-bg)]/50">
                                 <div className="max-w-4xl mx-auto px-4 md:px-6 flex gap-4 md:gap-6">
                                     <div className="w-9 h-9 rounded-xl bg-[var(--color-zayo-orange)] text-white flex items-center justify-center shrink-0 animate-pulse shadow-lg shadow-orange-500/20">
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     </div>
                                     <div className="flex flex-col gap-2 mt-1">
                                         <div className="text-[10px] sm:text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">Consulting Institutional Database...</div>
-                                        <div className="h-3.5 sm:h-4 w-40 sm:w-48 bg-zinc-200 dark:bg-zinc-800 rounded-full animate-pulse" />
-                                        <div className="h-3.5 sm:h-4 w-24 sm:w-32 bg-zinc-200 dark:bg-zinc-800 rounded-full animate-pulse opacity-50" />
+                                        <div className="h-3.5 sm:h-4 w-40 sm:w-48 bg-[var(--input-bg)] rounded-full animate-pulse" />
+                                        <div className="h-3.5 sm:h-4 w-24 sm:w-32 bg-[var(--input-bg)] rounded-full animate-pulse opacity-50" />
                                     </div>
                                 </div>
                             </div>
