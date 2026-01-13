@@ -1,0 +1,229 @@
+import json
+import os
+import time
+from typing import List, Dict
+import openai
+from azure.core.credentials import AzureKeyCredential
+from azure.search.documents import SearchClient
+from azure.search.documents.models import VectorizedQuery
+from core.config import settings
+from models.schemas import ChatResponse, SessionSummary, Message
+
+# Simple File-Based History (Refactored)
+HISTORY_FILE = "history_store.json"
+
+class HistoryService:
+    def __init__(self):
+        self._load()
+
+    def _load(self):
+        if not os.path.exists(HISTORY_FILE):
+            self.data = {"sessions": {}, "meta": {}}
+        else:
+            try:
+                with open(HISTORY_FILE, "r") as f:
+                    self.data = json.load(f)
+            except:
+                self.data = {"sessions": {}, "meta": {}}
+
+    def _save(self):
+        with open(HISTORY_FILE, "w") as f:
+            json.dump(self.data, f)
+
+    def save_message(self, session_id: str, role: str, content: str, citations: List[str] = None):
+        if session_id not in self.data["sessions"]:
+            self.data["sessions"][session_id] = []
+        
+        self.data["sessions"][session_id].append({
+            "role": role, 
+            "content": content, 
+            "citations": citations or []
+        })
+        
+        # Meta update
+        if session_id not in self.data["meta"]:
+            title = " ".join(content.split()[:5]) if role == "user" else "New Chat"
+            self.data["meta"][session_id] = {"id": session_id, "title": title, "updated_at": time.time()}
+        else:
+            self.data["meta"][session_id]["updated_at"] = time.time()
+        self._save()
+
+    def get_history(self) -> List[SessionSummary]:
+        sessions = list(self.data["meta"].values())
+        return sorted(sessions, key=lambda x: x["updated_at"], reverse=True)
+
+    def get_session_messages(self, session_id: str) -> List[Message]:
+        return self.data["sessions"].get(session_id, [])
+
+    def delete_session(self, session_id: str):
+        self.data["sessions"].pop(session_id, None)
+        self.data["meta"].pop(session_id, None)
+        self._save()
+
+history_service = HistoryService()
+
+class RagService:
+    def __init__(self):
+        self.oa_client = openai.AzureOpenAI(
+            api_key=settings.AZURE_OPENAI_API_KEY,
+            api_version=settings.AZURE_OPENAI_API_VERSION,
+            azure_endpoint=settings.AZURE_OPENAI_ENDPOINT
+        )
+        if settings.AZURE_SEARCH_ENDPOINT and settings.AZURE_SEARCH_KEY:
+            self.search_client = SearchClient(
+                endpoint=settings.AZURE_SEARCH_ENDPOINT,
+                index_name=settings.AZURE_SEARCH_INDEX_NAME,
+                credential=AzureKeyCredential(settings.AZURE_SEARCH_KEY)
+            )
+        else:
+            self.search_client = None
+
+    def process_chat(self, query: str, session_id: str):
+        print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id})")
+        # 1. Save User Request
+        history_service.save_message(session_id, "user", query)
+        
+        citations = []
+        context = ""
+        
+        # 2. RAG Retrieval
+        if self.search_client:
+            try:
+                print("INFO: Searching Knowledge Base...")
+                emb_res = self.oa_client.embeddings.create(
+                    model=settings.AZURE_OPENAI_EMBEDDING_DEPLOYMENT, 
+                    input=query
+                )
+                vec = emb_res.data[0].embedding
+                
+                vq = VectorizedQuery(vector=vec, k_nearest_neighbors=5, fields="contentVector")
+                results = list(self.search_client.search(
+                    search_text=query,
+                    vector_queries=[vq],
+                    select=["content", "source_url", "title"],
+                    top=5
+                ))
+                
+                
+                for res in results:
+                    text = res.get('content', '')
+                    title = res.get('title', 'Unknown')
+                    if text:
+                        context += f"DOC: {title}\nTEXT:\n{text}\n\n"
+                    
+                    url = res.get("source_url")
+                    if url and url not in citations:
+                        citations.append(url)
+            except Exception as e:
+                print(f"RAG Error: {e}")
+
+        # 3. Generate Answer
+        system_prompt = (
+            "You are a helpful Zayo GenAI Assistant. "
+            "Use the provided context to answer the user's question. "
+            "If the answer is unknown, say so."
+        )
+        if context:
+            system_prompt += f"\n\nCONTEXT:\n{context}"
+        
+        messages = [{"role": "system", "content": system_prompt}]
+        
+        # History Context (Last 10 messages)
+        full_hist = history_service.get_session_messages(session_id)
+        for m in full_hist[-10:]:
+             # OpenAI strictly requires 'user', 'assistant', 'system' (and 'developer' in newer models)
+             role = "assistant" if m["role"] == "bot" else m["role"]
+             if role not in ["user", "assistant", "system", "developer"]:
+                 role = "user"
+             messages.append({"role": role, "content": m["content"]})
+
+        # Completion
+        try:
+            comp = self.oa_client.chat.completions.create(
+                model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
+                messages=messages
+            )
+            answer = comp.choices[0].message.content
+        except Exception as e:
+            print(f"OpenAI Completion Error: {e}")
+            answer = f"I'm sorry, I'm having trouble connecting to my brain right now. Please try again."
+
+        # 4. Save Bot Response
+        history_service.save_message(session_id, "bot", answer, citations)
+        print(f"INFO: Generated Answer ({len(answer)} chars)")
+        
+        return ChatResponse(answer=answer, citations=citations, session_id=session_id)
+
+    def process_chat_with_file(self, query: str, session_id: str, file_context: str, filename: str):
+        print(f"INFO: Processing File Query: '{query}' [File: {filename}]")
+        # 1. Save User Request
+        history_service.save_message(session_id, "user", f"[Attached: {filename}] {query}")
+        
+        citations = []
+        context = f"UPLOADED FILE: {filename}\nCONTENT:\n{file_context[:50000]}\n\n" # Limit to ~50k chars for now
+        
+        # 2. RAG Retrieval (Optional - mixing it in case they ask about general stuff too, but prioritized file)
+        if self.search_client:
+            try:
+                emb_res = self.oa_client.embeddings.create(
+                    model=settings.AZURE_OPENAI_EMBEDDING_DEPLOYMENT, 
+                    input=query
+                )
+                vec = emb_res.data[0].embedding
+                
+                vq = VectorizedQuery(vector=vec, k_nearest_neighbors=3, fields="contentVector")
+                results = list(self.search_client.search(
+                    search_text=query,
+                    vector_queries=[vq],
+                    select=["content", "source_url", "title"],
+                    top=3
+                ))
+                
+                for res in results:
+                    text = res.get('content', '')
+                    title = res.get('title', 'Unknown')
+                    if text:
+                        context += f"ADDITIONAL CONTEXT (FROM KB): {title}\nTEXT:\n{text}\n\n"
+                    
+                    url = res.get("source_url")
+                    if url and url not in citations:
+                        citations.append(url)
+            except Exception as e:
+                print(f"RAG Error: {e}")
+
+        # 3. Generate Answer
+        system_prompt = (
+            "You are a helpful Zayo GenAI Assistant. "
+            "Use the provided context (prioritizing the uploaded file) to answer the user's question. "
+            "If the answer is unknown, say so."
+        )
+        if context:
+            system_prompt += f"\n\nCONTEXT:\n{context}"
+        
+        messages = [{"role": "system", "content": system_prompt}]
+        
+        # History Context
+        full_hist = history_service.get_session_messages(session_id)
+        for m in full_hist[-6:]: # Smaller history to save tokens
+             role = "assistant" if m["role"] == "bot" else m["role"]
+             if role not in ["user", "assistant", "system", "developer"]:
+                 role = "user"
+             messages.append({"role": role, "content": m["content"]})
+
+        # Completion
+        try:
+            comp = self.oa_client.chat.completions.create(
+                model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
+                messages=messages
+            )
+            answer = comp.choices[0].message.content
+        except Exception as e:
+            print(f"OpenAI Completion Error: {e}")
+            answer = f"I'm sorry, I encountered an error processing your file. details: {e}"
+
+        # 4. Save Bot Response
+        history_service.save_message(session_id, "bot", answer, citations)
+        
+        return ChatResponse(answer=answer, citations=citations, session_id=session_id)
+
+rag_service = RagService()

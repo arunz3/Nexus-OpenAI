@@ -1,13 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from rag import router as rag_router
-from index import router as index_router
+from api.chat import router as chat_router
+from api.ingest import router as ingest_router
 
-app = FastAPI(title="Custom RAG Chatbot API")
+app = FastAPI(title="Zayo GenAI Backend")
 
 origins = [
-    "http://localhost:5173", # Vite default
-    "http://localhost:5174", # Alternate port
+    "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:3000",
 ]
 
@@ -19,9 +19,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(rag_router, prefix="/api", tags=["RAG"])
-app.include_router(index_router, prefix="/api", tags=["Indexing"])
+app.include_router(chat_router, prefix="/api", tags=["Chat"])
+app.include_router(ingest_router, prefix="/api", tags=["Ingestion"])
 
 @app.get("/health")
-def health_check():
+def health():
     return {"status": "ok"}
