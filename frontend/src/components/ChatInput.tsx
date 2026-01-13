@@ -1,0 +1,134 @@
+import { useRef, useEffect, useState } from 'react';
+import { Send, Plus, Mic, Paperclip, X, FileText } from 'lucide-react';
+import { cn } from '../lib/utils';
+
+interface ChatInputProps {
+    query: string;
+    setQuery: (q: string) => void;
+    onSend: () => void;
+    onVoiceToggle: () => void;
+    isListening: boolean;
+    onFileUpload: (file: File) => void;
+}
+
+export function ChatInput({
+    query,
+    setQuery,
+    onSend,
+    onVoiceToggle,
+    isListening,
+    onFileUpload
+}: ChatInputProps) {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+    // Auto-resize textarea
+    useEffect(() => {
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+        }
+    }, [query]);
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+        }
+    };
+
+    const handleSend = () => {
+        if (!query.trim() && !selectedFile) return;
+        onSend();
+        setSelectedFile(null); // Clear file after sending (mock)
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedFile(file);
+            onFileUpload(file);
+        }
+    };
+
+    return (
+        <div className="w-full max-w-2xl mx-auto px-4">
+            <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-[24px] p-2.5 shadow-xl relative transition-all ring-1 ring-black/5 dark:ring-white/5">
+
+                {/* Selected File Preview */}
+                {selectedFile && (
+                    <div className="flex items-center gap-2 mb-2 bg-[var(--bg-color)]/50 p-1.5 rounded-lg border border-[var(--border-color)] w-max max-w-full group animate-in slide-in-from-bottom-2">
+                        <FileText className="w-3.5 h-3.5 text-orange-500" />
+                        <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
+                        <button
+                            onClick={() => setSelectedFile(null)}
+                            className="p-1 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors"
+                        >
+                            <X className="w-3 h-3 opacity-50" />
+                        </button>
+                    </div>
+                )}
+
+                <textarea
+                    ref={textareaRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Ask Zayo anything..."
+                    className="w-full bg-transparent text-[var(--text-color)] placeholder:text-zinc-500 text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
+                    rows={1}
+                />
+
+                <div className="flex items-center justify-between mt-2 px-1">
+                    <div className="flex items-center gap-0.5">
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            className="hidden"
+                            accept=".pdf,.txt,.docx"
+                        />
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="p-2 rounded-full text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all opacity-60 hover:opacity-100"
+                            title="Attach PDF"
+                        >
+                            <Paperclip className="w-4 h-4" />
+                        </button>
+                        <button className="p-2 rounded-full text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all opacity-60 hover:opacity-100">
+                            <Plus className="w-4 h-4" />
+                        </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={onVoiceToggle}
+                            className={cn(
+                                "p-2 rounded-full transition-all",
+                                isListening ? "bg-red-500 text-white animate-pulse" : "text-zinc-500 hover:text-[var(--text-color)] hover:bg-zinc-200 dark:hover:bg-zinc-800 opacity-60 hover:opacity-100"
+                            )}
+                        >
+                            <Mic className="w-4 h-4" />
+                        </button>
+                        <button
+                            onClick={handleSend}
+                            disabled={!query.trim() && !selectedFile}
+                            className={cn(
+                                "p-2.5 rounded-full transition-all",
+                                (query.trim() || selectedFile) ? "bg-[var(--color-zayo-orange)] text-white hover:bg-[var(--color-zayo-orange-hover)] shadow-lg" : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500 opacity-50"
+                            )}
+                        >
+                            <Send className="w-4 h-4" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Disclaimer */}
+            <div className="text-center mt-2.5 text-[8px] font-bold text-zinc-500 opacity-30 tracking-[0.3em] uppercase">
+                Zayo Confidential • Private Intelligence v2.0
+            </div>
+        </div>
+    );
+}

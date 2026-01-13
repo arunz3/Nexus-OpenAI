@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+openai>=1.0.0
+azure-search-documents
+azure-core
+httpx
+pydantic
+pydantic-settings
+azure-storage-blob
