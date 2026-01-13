@@ -1,20 +1,95 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Custom RAG Chatbot with Azure OpenAI
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+This project is a Proof of Concept (POC) for a Retrieval-Augmented Generation (RAG) chatbot using Azure OpenAI and Azure AI Search. It features a React-based frontend and a FastAPI-based backend.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Project Structure
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+- `backend/`: FastAPI server for RAG logic, indexing, and chat history.
+- `frontend/`: React + Vite + Tailwind CSS dashboard.
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18 or higher)
+- [Python](https://www.python.org/) (3.9 or higher)
+- [Git](https://git-scm.com/)
+
+---
+
+## 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd POC-OPENAI-GPT
+```
+
+---
+
+## 2. Backend Setup
+
+### Create a Virtual Environment
+```bash
+cd backend
+python -m venv venv
+```
+
+### Activate the Virtual Environment
+- **Windows:**
+  ```powershell
+  .\venv\Scripts\activate
+  ```
+- **macOS/Linux:**
+  ```bash
+  source venv/bin/activate
+  ```
+
+### Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Configure Environment Variables
+1. Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
+2. Open `.env` and fill in your Azure credentials:
+   - `AZURE_OPENAI_API_KEY`
+   - `AZURE_OPENAI_ENDPOINT`
+   - `AZURE_SEARCH_ENDPOINT`
+   - `AZURE_SEARCH_KEY`
+   - etc.
+
+### Run the Backend
+```bash
+uvicorn main:app --reload
+```
+The API will be available at `http://localhost:8000`. You can access the API documentation at `http://localhost:8000/docs`.
+
+---
+
+## 3. Frontend Setup
+
+### Install Dependencies
+```bash
+cd ../frontend
+npm install
+```
+
+### Run the Frontend
+```bash
+npm run dev
+```
+The frontend will be available at `http://localhost:5173`.
+
+---
+
+## Build and Deployment
+
+### Frontend Build
+To create a production build of the frontend:
+```bash
+npm run build
+```
+
+### Backend Deployment
+The backend can be deployed as an Azure App Service or any containerized environment. Ensure all environment variables from `.env` are configured in the deployment environment.
