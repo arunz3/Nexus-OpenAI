@@ -4,19 +4,18 @@ import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
 import { SettingsModal } from './components/SettingsModal'; // New Import
 import { chat, getHistory, getSession, deleteSession, triggerIndex } from './api';
-import type { ChatMessage } from './api';
 
 function App() {
   const queryClient = useQueryClient();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-  const [model, setModel] = useState('gpt-4');
+
   const [query, setQuery] = useState('');
 
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [siteUrl, setSiteUrl] = useState('');
+  const [siteUrls, setSiteUrls] = useState<string[]>(['https://powerede.sharepoint.com/sites/AI-SharePoint_POC/SitePages/Home(1).aspx']);
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
-    return (localStorage.getItem('theme') as any) || 'dark';
+    return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'dark';
   });
 
   // Theme Effect
@@ -51,6 +50,10 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Pending state for immediate UI feedback
+  const [pendingUserMsg, setPendingUserMsg] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null); // New file state
+
   // 1. Fetch History
   const { data: sessions = [] } = useQuery({
     queryKey: ['history'],
@@ -66,9 +69,14 @@ function App() {
 
   // 3. Mutation: Send Message
   const chatMutation = useMutation({
-    mutationFn: async (userQuery: string) => {
+    mutationFn: async ({ userQuery, file }: { userQuery: string; file: File | null }) => {
       // Optimistic update logic handles UI, this just sends request
-      return await chat(userQuery, currentSessionId || undefined, model);
+      if (file) {
+        // Dynamic import of chatWithFile to avoid circular deps or just import it at top
+        const { chatWithFile } = await import('./api');
+        return await chatWithFile(userQuery, file, currentSessionId || undefined, 'o4-mini');
+      }
+      return await chat(userQuery, currentSessionId || undefined, 'o4-mini');
     },
     onSuccess: (data) => {
       // If new session, set ID
@@ -78,6 +86,13 @@ function App() {
       // Invalidate queries to refresh history and messages
       queryClient.invalidateQueries({ queryKey: ['history'] });
       queryClient.invalidateQueries({ queryKey: ['session', data.session_id] });
+      setPendingUserMsg(null);
+      setPendingFile(null); // Clear file on success
+    },
+    onError: () => {
+      setPendingUserMsg(null);
+      setPendingFile(null);
+      alert("Failed to send message.");
     }
   });
 
@@ -99,11 +114,14 @@ function App() {
 
   const handleSelectSession = (id: string) => {
     setCurrentSessionId(id);
+    setPendingUserMsg(null);
+    setPendingFile(null);
   };
 
   const handleNewChat = () => {
     setCurrentSessionId(null);
-    setModel('gpt-4');
+    setPendingUserMsg(null);
+    setPendingFile(null);
   };
 
   const handleDeleteSession = async (e: React.MouseEvent, id: string) => {
@@ -112,32 +130,25 @@ function App() {
   };
 
   const handleSend = () => {
-    if (!query.trim()) return;
+    if (!query.trim() && !pendingFile) return;
 
     const userQ = query;
+    const fileToSend = pendingFile;
+
     setQuery('');
+    // Optimistic feedback: show query. IF checking file, maybe show [File] prefix?
+    // For now simple text preview.
+    setPendingUserMsg(fileToSend ? `[Attached: ${fileToSend.name}] ${userQ}` : userQ);
 
-    // We rely on React Query's cache + Optimistic Updates or just re-fetch
-    // For simplicity, we'll let re-fetch handle it, but to avoid lag 
-    // we can manually insert user message into a local temporary state if needed
-    // OR we just use the mutation's state. 
-    // BUT the standard useQuery flow will only update after response. 
-    // Let's implement a simple optimistic append for the User message part.
-
-    const userMsg: ChatMessage = { role: 'user', content: userQ };
-
-    // Manually update cache for immediate feedback
-    queryClient.setQueryData(['session', currentSessionId], (old: ChatMessage[] = []) => {
-      return [...old, userMsg];
-    });
-
-    chatMutation.mutate(userQ);
+    chatMutation.mutate({ userQuery: userQ, file: fileToSend });
   };
 
-  const handleIndexSave = (url: string) => {
-    setSiteUrl(url);
-    if (url && confirm(`Start indexing for SharePoint site: ${url}?`)) {
-      indexMutation.mutate(url);
+  const handleIndexSave = (urls: string[]) => {
+    setSiteUrls(urls);
+    // Find newly added URL to trigger sync
+    const added = urls.find(u => !siteUrls.includes(u));
+    if (added && confirm(`Start indexing for newly added site: ${added}?`)) {
+      indexMutation.mutate(added);
     }
   };
 
@@ -167,25 +178,25 @@ function App() {
 
       <ChatArea
         messages={messages}
+        pendingUserMsg={pendingUserMsg}
         loading={isBotThinking || isLoadingMessages}
         query={query}
         setQuery={setQuery}
         onSend={handleSend}
-        model={model}
-        setModel={setModel}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={toggleSidebar}
+        siteUrl={siteUrls.length > 0 ? siteUrls[0] : ''}
+        siteCount={siteUrls.length}
+        onFileUpload={setPendingFile}
       />
 
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
-        siteUrl={siteUrl}
-        onSaveSiteUrl={handleIndexSave}
+        siteUrls={siteUrls}
+        onSaveSiteUrls={handleIndexSave}
         theme={theme}
         onSetTheme={setTheme}
-        currentModel={model}
-        onSetModel={setModel}
       />
     </div>
   );

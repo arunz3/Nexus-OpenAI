@@ -47,6 +47,20 @@ export const chat = async (query: string, sessionId?: string, model: string = "g
     return response.data;
 };
 
+export const chatWithFile = async (query: string, file: File, sessionId?: string, model: string = "gpt-4") => {
+    const formData = new FormData();
+    formData.append("query", query);
+    formData.append("file", file);
+    formData.append("model", model);
+    if (sessionId) {
+        formData.append("session_id", sessionId);
+    }
+
+    // Axios serialization/params are slightly different for FormData but passing it as body works
+    const response = await api.post<ChatResponse>('/chat/file', formData);
+    return response.data;
+};
+
 export const triggerIndex = async (siteUrl: string) => {
     const response = await api.post('/index', { site_url: siteUrl });
     return response.data;

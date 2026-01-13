@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { ChevronDown, Check, Code, BookOpen, Clock, Loader2, Mic, Menu } from 'lucide-react';
+import { BookOpen, Code, Clock, Loader2, Mic, Menu } from 'lucide-react';
 import type { ChatMessage } from '../api';
 import { ChatInput } from './ChatInput';
 import { MessageItem } from './MessageItem';
@@ -10,16 +10,14 @@ interface ChatAreaProps {
     query: string;
     setQuery: (q: string) => void;
     onSend: () => void;
-    model: string;
-    setModel: (m: string) => void;
     isSidebarOpen: boolean;
     onToggleSidebar: () => void;
+    siteUrl?: string;
+    siteCount?: number;
+    pendingUserMsg?: string | null;
+    onFileUpload?: (file: File) => void;
 }
 
-const MODELS = [
-    { id: 'gpt-4', name: 'Zayo-Logic (GPT-4)', description: 'Best for complex reasoning & architectural tasks.' },
-    { id: 'gpt-5', name: 'Zayo-Vision (Experimental)', description: 'Next-gen intelligence with multi-modal capabilities.' },
-];
 
 export function ChatArea({
     messages,
@@ -27,18 +25,27 @@ export function ChatArea({
     query,
     setQuery,
     onSend,
-    model,
-    setModel,
     isSidebarOpen,
-    onToggleSidebar
+    onToggleSidebar,
+    siteUrl,
+    siteCount = 1,
+    pendingUserMsg,
+    onFileUpload
 }: ChatAreaProps) {
     const bottomRef = useRef<HTMLDivElement>(null);
-    const [showModelMenu, setShowModelMenu] = useState(false);
     const [isListening, setIsListening] = useState(false);
+
+    // Combine real messages with pending message for display
+    const displayMessages = [...messages];
+    if (pendingUserMsg) {
+        displayMessages.push({ role: 'user', content: pendingUserMsg });
+    }
+
+    const isChatEmpty = displayMessages.length === 0;
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, loading]);
+    }, [displayMessages, loading]);
 
     const handleVoiceToggle = () => {
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
@@ -53,14 +60,16 @@ export function ChatArea({
 
         setIsListening(true);
 
-        const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const win = window as unknown as Window & { webkitSpeechRecognition: any; SpeechRecognition: any };
+        const SpeechRecognition = win.webkitSpeechRecognition || win.SpeechRecognition;
         const recognition = new SpeechRecognition();
 
         recognition.lang = 'en-US';
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
 
-        recognition.onresult = (event: any) => {
+        recognition.onresult = (event: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => {
             const transcript = event.results[0][0].transcript;
             setQuery(transcript);
             setIsListening(false);
@@ -70,24 +79,20 @@ export function ChatArea({
         recognition.start();
     };
 
-    const handleFileUpload = (_file: File) => {
-        // Prepare for knowledge addition integration
-    };
 
-    const currentModelName = MODELS.find(m => m.id === model)?.name || model;
 
     const suggestions = [
-        { icon: Code, label: "Network Fiber Map", sub: "Analyze recent fiber outages in Denver" },
-        { icon: BookOpen, label: "Contract Analysis", sub: "Verify SLA terms for Enterprise Clients" },
-        { icon: Clock, label: "Bandwidth Trends", sub: "Predict peak traffic for next quarter" },
+        { icon: BookOpen, label: "Site Library Analysis", sub: "Summarize the 2026 Remote Work Policy" },
+        { icon: Code, label: "Service Orders", sub: "Check internal protocols for fiber encryption" },
+        { icon: Clock, label: "Connectivity Reports", sub: "Find security standards for GenAI access" },
     ];
 
-    const isChatEmpty = messages.length === 0;
+
 
     return (
         <div className="flex-1 flex flex-col h-full bg-[var(--bg-color)] relative font-sans transition-colors duration-300">
 
-            {/* Top Navigation / Model Selector */}
+            {/* Top Navigation / Branding */}
             <div className="absolute top-6 left-6 z-20 flex items-center gap-3">
                 {!isSidebarOpen && (
                     <button
@@ -103,35 +108,11 @@ export function ChatArea({
                     )}
                 </div>
 
-                <div className="relative">
-                    <button
-                        onClick={() => setShowModelMenu(!showModelMenu)}
-                        className="flex items-center gap-2 text-[var(--text-color)] opacity-60 hover:opacity-100 transition-all text-xs font-bold py-2.5 px-4 bg-[var(--sidebar-bg)] border border-[var(--border-color)] rounded-2xl shadow-sm hover:shadow-md"
-                    >
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                        <span className="uppercase tracking-widest">{currentModelName}</span>
-                        <ChevronDown className="w-3.5 h-3.5 opacity-50" />
-                    </button>
-                    {showModelMenu && (
-                        <div className="absolute top-full left-0 mt-3 w-screen max-w-[calc(100vw-3rem)] sm:w-72 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden py-2 z-50 animate-in fade-in zoom-in-95 duration-200 ring-4 ring-[var(--ring-color)] transition-colors">
-                            <div className="px-4 pb-2 pt-1">
-                                <span className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-[0.2em] px-1 line-clamp-1">Select Model</span>
-                            </div>
-                            {MODELS.map(m => (
-                                <button
-                                    key={m.id}
-                                    onClick={() => { setModel(m.id); setShowModelMenu(false); }}
-                                    className="w-full text-left px-5 py-4 hover:bg-[var(--sidebar-bg)] flex items-center justify-between group transition-colors"
-                                >
-                                    <div className="flex-1 pr-3">
-                                        <div className="text-[var(--text-color)] text-sm font-bold group-hover:text-[var(--color-zayo-orange)] transition-colors">{m.name}</div>
-                                        <div className="text-[var(--text-secondary)] text-[10px] uppercase font-semibold tracking-tighter mt-0.5 line-clamp-1">{m.description}</div>
-                                    </div>
-                                    {model === m.id && <Check className="w-4 h-4 text-[var(--color-zayo-orange)] shrink-0" />}
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                <div className="relative flex items-center gap-3">
+                    <div className="flex items-center gap-2 text-[var(--text-color)] text-xs font-bold py-2.5 px-4 bg-[var(--sidebar-bg)] border border-[var(--border-color)] rounded-2xl shadow-sm">
+                        <div className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse" />
+                        <span className="uppercase tracking-widest">Zayo GenAI</span>
+                    </div>
                 </div>
             </div>
 
@@ -162,7 +143,7 @@ export function ChatArea({
                                 onSend={onSend}
                                 onVoiceToggle={handleVoiceToggle}
                                 isListening={isListening}
-                                onFileUpload={handleFileUpload}
+                                onFileUpload={onFileUpload!}
                             />
                         </div>
 
@@ -188,8 +169,8 @@ export function ChatArea({
                     </div>
                 ) : (
                     <div className="flex flex-col pt-24 sm:pt-32">
-                        {messages.map((msg, i) => (
-                            <MessageItem key={i} msg={msg} modelName={currentModelName} />
+                        {displayMessages.map((msg, i) => (
+                            <MessageItem key={i} msg={msg} modelName="Zayo-Vision" />
                         ))}
 
                         {loading && (
@@ -199,7 +180,9 @@ export function ChatArea({
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     </div>
                                     <div className="flex flex-col gap-2 mt-1">
-                                        <div className="text-[10px] sm:text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">Consulting Institutional Database...</div>
+                                        <div className="text-[10px] sm:text-xs font-bold text-orange-500 uppercase tracking-widest animate-pulse">
+                                            Searching {siteCount > 1 ? `${siteCount} Knowledge Bases` : 'Internal Records'}...
+                                        </div>
                                         <div className="h-3.5 sm:h-4 w-40 sm:w-48 bg-[var(--input-bg)] rounded-full animate-pulse" />
                                         <div className="h-3.5 sm:h-4 w-24 sm:w-32 bg-[var(--input-bg)] rounded-full animate-pulse opacity-50" />
                                     </div>
@@ -220,7 +203,7 @@ export function ChatArea({
                         onSend={onSend}
                         onVoiceToggle={handleVoiceToggle}
                         isListening={isListening}
-                        onFileUpload={handleFileUpload}
+                        onFileUpload={onFileUpload!}
                     />
                 </div>
             )}

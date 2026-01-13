@@ -8,7 +8,7 @@ interface ChatInputProps {
     onSend: () => void;
     onVoiceToggle: () => void;
     isListening: boolean;
-    onFileUpload: (file: File) => void;
+    onFileUpload: (file: File | null) => void;
 }
 
 export function ChatInput({
@@ -22,6 +22,7 @@ export function ChatInput({
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Auto-resize textarea
     useEffect(() => {
@@ -62,7 +63,10 @@ export function ChatInput({
                         <FileText className="w-3.5 h-3.5 text-orange-500" />
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
-                            onClick={() => setSelectedFile(null)}
+                            onClick={() => {
+                                setSelectedFile(null);
+                                onFileUpload(null);
+                            }}
                             className="p-1 hover:bg-[var(--hover-bg)] rounded-full transition-colors"
                         >
                             <X className="w-3 h-3 opacity-50" />
@@ -96,9 +100,40 @@ export function ChatInput({
                         >
                             <Paperclip className="w-4 h-4" />
                         </button>
-                        <button className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] transition-all opacity-60 hover:opacity-100">
-                            <Plus className="w-4 h-4" />
-                        </button>
+                        <div className="relative">
+                            <button
+                                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                                className={cn(
+                                    "p-2 rounded-full transition-all opacity-60 hover:opacity-100",
+                                    isMenuOpen ? "bg-[var(--hover-bg)] text-[var(--text-color)]" : "text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)]"
+                                )}
+                            >
+                                <Plus className={cn("w-4 h-4 transition-transform", isMenuOpen && "rotate-45")} />
+                            </button>
+
+                            {/* Connector Menu */}
+                            {isMenuOpen && (
+                                <div className="absolute bottom-full left-0 mb-2 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50 animate-in slide-in-from-bottom-2 fade-in-0">
+                                    <div className="p-1">
+                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
+                                            <span className="w-4 h-4 flex items-center justify-center">🔗</span>
+                                            Connect URL
+                                        </button>
+                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
+                                            <span className="w-4 h-4 flex items-center justify-center">🛠</span>
+                                            ServiceNow
+                                        </button>
+                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
+                                            <span className="w-4 h-4 flex items-center justify-center">🐙</span>
+                                            Jira
+                                        </button>
+                                    </div>
+                                    <div className="bg-[var(--hover-bg)] px-3 py-1.5 border-t border-[var(--border-color)]">
+                                        <p className="text-[9px] text-[var(--text-secondary)] font-bold uppercase tracking-wider text-center">Integrations</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="flex items-center gap-2">

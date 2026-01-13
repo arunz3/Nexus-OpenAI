@@ -31,7 +31,7 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
                 {/* Content Area */}
                 <div className="flex-1 overflow-hidden">
                     <div className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase mb-4 opacity-50 flex items-center gap-2">
-                        {isBot ? `GENAI • ${modelName}` : 'ADMIN • ATHUL'}
+                        {isBot ? `GENAI • ${modelName}` : 'USER • YOU'}
                         {isBot && <span className="px-1.5 py-0.5 bg-[var(--input-bg)] border border-[var(--border-color)] rounded text-[8px] text-[var(--text-secondary)]">RAG ENABLED</span>}
                     </div>
 
@@ -45,12 +45,15 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
                     {msg.citations && msg.citations.length > 0 && (
                         <div className="mt-8 flex flex-wrap gap-2">
                             {msg.citations.map((cite, cIdx) => (
-                                <div
+                                <a
                                     key={cIdx}
-                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-orange-500/30 transition-colors"
+                                    href={cite.startsWith('http') ? cite : '#'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-orange-500 text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-orange-500/30 transition-all active:scale-95"
                                 >
                                     Source: {cite}
-                                </div>
+                                </a>
                             ))}
                         </div>
                     )}

@@ -177,11 +177,11 @@ export function Sidebar({
                         className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all border border-transparent hover:border-[var(--border-color)] group"
                     >
                         <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center text-xs font-bold text-white shadow-lg shadow-orange-600/20 group-hover:scale-105 transition-transform">
-                            A
+                            U
                         </div>
                         <div className="flex-1 text-left">
-                            <div className="text-sm font-bold text-[var(--text-color)]">Athul</div>
-                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">Admin User</div>
+                            <div className="text-sm font-bold text-[var(--text-color)]">YOU</div>
+                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">End User</div>
                         </div>
                         <Settings className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--text-color)] group-hover:rotate-90 transition-all duration-300" />
                     </button>
