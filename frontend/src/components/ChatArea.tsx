@@ -12,10 +12,9 @@ interface ChatAreaProps {
     onSend: () => void;
     isSidebarOpen: boolean;
     onToggleSidebar: () => void;
-    siteUrl?: string;
     siteCount?: number;
     pendingUserMsg?: string | null;
-    onFileUpload?: (file: File) => void;
+    onFileUpload?: (file: File | null) => void;
 }
 
 
@@ -27,7 +26,6 @@ export function ChatArea({
     onSend,
     isSidebarOpen,
     onToggleSidebar,
-    siteUrl,
     siteCount = 1,
     pendingUserMsg,
     onFileUpload
