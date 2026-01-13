@@ -185,7 +185,6 @@ function App() {
         onSend={handleSend}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={toggleSidebar}
-        siteUrl={siteUrls.length > 0 ? siteUrls[0] : ''}
         siteCount={siteUrls.length}
         onFileUpload={setPendingFile}
       />
