@@ -15,6 +15,7 @@ interface ChatAreaProps {
     siteCount?: number;
     pendingUserMsg?: string | null;
     onFileUpload?: (file: File | null) => void;
+    selectedFile?: File | null;
 }
 
 
@@ -28,7 +29,8 @@ export function ChatArea({
     onToggleSidebar,
     siteCount = 1,
     pendingUserMsg,
-    onFileUpload
+    onFileUpload,
+    selectedFile
 }: ChatAreaProps) {
     const bottomRef = useRef<HTMLDivElement>(null);
     const [isListening, setIsListening] = useState(false);
@@ -142,6 +144,7 @@ export function ChatArea({
                                 onVoiceToggle={handleVoiceToggle}
                                 isListening={isListening}
                                 onFileUpload={onFileUpload!}
+                                selectedFile={selectedFile || null}
                             />
                         </div>
 
@@ -202,6 +205,7 @@ export function ChatArea({
                         onVoiceToggle={handleVoiceToggle}
                         isListening={isListening}
                         onFileUpload={onFileUpload!}
+                        selectedFile={selectedFile || null}
                     />
                 </div>
             )}
