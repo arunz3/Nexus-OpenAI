@@ -4,7 +4,8 @@ import {
     Search,
     Settings,
     Trash2,
-    X
+    X,
+    PanelLeftClose
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { SessionSummary } from '../api';
@@ -15,6 +16,7 @@ interface SidebarProps {
     onNewChat: () => void;
     onSelectSession: (id: string) => void;
     onDeleteSession: (e: React.MouseEvent, id: string) => void;
+    onClearHistory: () => void;
     onIndexClick: () => void;
     isOpen: boolean;
     onToggle: () => void;
@@ -26,6 +28,7 @@ export function Sidebar({
     onNewChat,
     onSelectSession,
     onDeleteSession,
+    onClearHistory,
     onIndexClick,
     isOpen,
     onToggle
@@ -72,18 +75,27 @@ export function Sidebar({
                 <div className="p-5 flex items-center justify-between">
                     <div className="flex flex-col gap-1">
                         <img
-                            src="https://www.zayo.com/wp-content/uploads/zayo-logo-orange-1920x620.png"
-                            alt="Zayo Logo"
-                            className="h-6 w-auto object-contain transition-all duration-300 dark:brightness-110"
+                            src="/powerede_logo_full.png"
+                            alt="Powerede"
+                            className="h-8 w-auto object-contain"
                         />
                         <span className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase ml-0.5 opacity-60">GenAI Assistant</span>
                     </div>
-                    <button
-                        onClick={onToggle}
-                        className="md:hidden p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)]"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={onToggle}
+                            className="hidden md:flex p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-colors"
+                            title="Collapse Sidebar"
+                        >
+                            <PanelLeftClose className="w-5 h-5" />
+                        </button>
+                        <button
+                            onClick={onToggle}
+                            className="md:hidden p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)]"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Main Actions */}
@@ -92,7 +104,7 @@ export function Sidebar({
                         onClick={onNewChat}
                         className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--text-color)] bg-[var(--input-bg)] hover:bg-[var(--hover-bg)] rounded-xl transition-all group border border-[var(--border-color)] shadow-sm"
                     >
-                        <Plus className="w-4 h-4 text-orange-500" />
+                        <Plus className="w-4 h-4 text-[#29BDAB]" />
                         <span className="font-bold">New Chat</span>
                     </button>
 
@@ -104,7 +116,7 @@ export function Sidebar({
                             placeholder="Search history..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-transparent border border-[var(--border-color)] focus:border-orange-500/50 rounded-xl py-2 pl-9 pr-3 text-xs outline-none text-[var(--text-color)] placeholder:text-[var(--text-secondary)] transition-all"
+                            className="w-full bg-transparent border border-[var(--border-color)] focus:border-[#29BDAB]/50 rounded-xl py-2 pl-9 pr-3 text-xs outline-none text-[var(--text-color)] placeholder:text-[var(--text-secondary)] transition-all"
                         />
                     </div>
                 </div>
@@ -115,7 +127,17 @@ export function Sidebar({
                     <div className="pt-2">
                         <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] mb-3 opacity-50 flex items-center justify-between">
                             <span>Recent History</span>
-                            {searchTerm && <span className="text-[8px] bg-orange-500/10 text-orange-500 px-1.5 py-0.5 rounded-full">{filteredSessions.length}</span>}
+                            <div className="flex items-center gap-2">
+                                {searchTerm && <span className="text-[8px] bg-[#29BDAB]/10 text-[#29BDAB] px-1.5 py-0.5 rounded-full">{filteredSessions.length}</span>}
+                                {sessions.length > 0 && (
+                                    <button
+                                        onClick={onClearHistory}
+                                        className="text-[8px] bg-red-500/10 text-red-500 hover:bg-red-500/20 px-1.5 py-0.5 rounded-full transition-colors font-bold uppercase tracking-tighter"
+                                    >
+                                        Clear All
+                                    </button>
+                                )}
+                            </div>
                         </div>
                         <div className="space-y-1">
                             {filteredSessions.length > 0 ? (
@@ -176,7 +198,7 @@ export function Sidebar({
                         onClick={onIndexClick}
                         className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all border border-transparent hover:border-[var(--border-color)] group"
                     >
-                        <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center text-xs font-bold text-white shadow-lg shadow-orange-600/20 group-hover:scale-105 transition-transform">
+                        <div className="w-9 h-9 rounded-xl bg-[#29BDAB] flex items-center justify-center text-xs font-bold text-white shadow-lg shadow-[#29BDAB]/20 group-hover:scale-105 transition-transform">
                             U
                         </div>
                         <div className="flex-1 text-left">

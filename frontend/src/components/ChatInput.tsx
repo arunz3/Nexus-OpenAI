@@ -73,7 +73,7 @@ export function ChatInput({
                 {/* Selected File Preview */}
                 {selectedFile && (
                     <div className="flex items-center gap-2 mb-2 bg-[var(--bg-color)]/50 p-1.5 rounded-lg border border-[var(--border-color)] w-max max-w-full group animate-in slide-in-from-bottom-2">
-                        <FileText className="w-3.5 h-3.5 text-orange-500" />
+                        <FileText className="w-3.5 h-3.5 text-[#29BDAB]" />
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
                             onClick={() => {
@@ -91,7 +91,7 @@ export function ChatInput({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Ask Zayo anything..."
+                    placeholder="Ask Powerede anything..."
                     className="w-full bg-transparent text-[var(--text-color)] placeholder:text-[var(--text-secondary)] text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
                     rows={1}
                 />
@@ -163,7 +163,7 @@ export function ChatInput({
                             disabled={!query.trim() && !selectedFile}
                             className={cn(
                                 "p-2.5 rounded-full transition-all",
-                                (query.trim() || selectedFile) ? "bg-[var(--color-zayo-orange)] text-white hover:bg-[var(--color-zayo-orange-hover)] shadow-lg" : "bg-[var(--input-bg)] text-[var(--text-secondary)] opacity-50"
+                                (query.trim() || selectedFile) ? "bg-[var(--color-powerede-teal)] text-white hover:bg-[var(--color-powerede-teal-hover)] shadow-lg" : "bg-[var(--input-bg)] text-[var(--text-secondary)] opacity-50"
                             )}
                         >
                             <Send className="w-4 h-4" />
@@ -174,7 +174,7 @@ export function ChatInput({
 
             {/* Disclaimer */}
             <div className="text-center mt-2.5 text-[8px] font-bold text-[var(--text-secondary)] opacity-30 tracking-[0.3em] uppercase">
-                Zayo Confidential • Private Intelligence v2.0
+                Powerede Confidential • Private Intelligence v2.0
             </div>
         </div>
     );

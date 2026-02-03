@@ -38,11 +38,16 @@ export const deleteSession = async (sessionId: string) => {
     await api.delete(`/history/${sessionId}`);
 };
 
-export const chat = async (query: string, sessionId?: string, model: string = "gpt-4") => {
+export const clearAllHistory = async () => {
+    await api.delete('/history');
+};
+
+export const chat = async (query: string, sessionId?: string, model: string = "gpt-4", temporary: boolean = false) => {
     const response = await api.post<ChatResponse>('/chat', {
         query,
         session_id: sessionId,
-        model
+        model,
+        temporary
     });
     return response.data;
 };

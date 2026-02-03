@@ -3,13 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
 import { SettingsModal } from './components/SettingsModal'; // New Import
-import { chat, getHistory, getSession, deleteSession, triggerIndex } from './api';
+import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory } from './api';
 
 function App() {
   const queryClient = useQueryClient();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
 
   const [query, setQuery] = useState('');
+  const [isTemporary, setIsTemporary] = useState(false); // New Temporary Chat State
 
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -76,7 +77,7 @@ function App() {
         const { chatWithFile } = await import('./api');
         return await chatWithFile(userQuery, file, currentSessionId || undefined, 'o4-mini');
       }
-      return await chat(userQuery, currentSessionId || undefined, 'o4-mini');
+      return await chat(userQuery, currentSessionId || undefined, 'o4-mini', isTemporary);
     },
     onSuccess: (data) => {
       // If new session, set ID
@@ -110,6 +111,14 @@ function App() {
     mutationFn: triggerIndex,
     onSuccess: () => alert("Indexing started successfully!"),
     onError: () => alert("Failed to start indexing.")
+  });
+
+  const clearHistoryMutation = useMutation({
+    mutationFn: clearAllHistory,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+      setCurrentSessionId(null);
+    }
   });
 
   const handleSelectSession = (id: string) => {
@@ -158,6 +167,28 @@ function App() {
   // Handling "Loading" state for the bot response specifically
   const isBotThinking = chatMutation.isPending;
 
+  const handleExport = () => {
+    if (messages.length === 0) return;
+    const text = messages.map(m => `${m.role === 'user' ? 'USER' : 'BOT'}: ${m.content}${m.citations ? '\nSources: ' + m.citations.join(', ') : ''}`).join('\n\n---\n\n');
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const date = new Date().toISOString().split('T')[0];
+    a.download = `Powerede-GenAI-Export-${date}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleRegenerate = () => {
+    // Find last user message to resend
+    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+    if (lastUserMsg) {
+      setPendingUserMsg(lastUserMsg.content);
+      chatMutation.mutate({ userQuery: lastUserMsg.content, file: null });
+    }
+  };
+
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   return (
@@ -171,6 +202,11 @@ function App() {
           if (window.innerWidth <= 768) setIsSidebarOpen(false);
         }}
         onDeleteSession={handleDeleteSession}
+        onClearHistory={() => {
+          if (window.confirm("Are you sure you want to clear ALL chat history?")) {
+            clearHistoryMutation.mutate();
+          }
+        }}
         onIndexClick={() => setIsSettingsOpen(true)}
         isOpen={isSidebarOpen}
         onToggle={toggleSidebar}
@@ -188,6 +224,10 @@ function App() {
         siteCount={siteUrls.length}
         onFileUpload={setPendingFile}
         selectedFile={pendingFile}
+        isTemporary={isTemporary}
+        onToggleTemporary={() => setIsTemporary(!isTemporary)}
+        onExport={handleExport}
+        onRegenerate={handleRegenerate}
       />
 
       <SettingsModal
@@ -195,6 +235,7 @@ function App() {
         onClose={() => setIsSettingsOpen(false)}
         siteUrls={siteUrls}
         onSaveSiteUrls={handleIndexSave}
+        onSyncSite={(url) => indexMutation.mutate(url)}
         theme={theme}
         onSetTheme={setTheme}
       />

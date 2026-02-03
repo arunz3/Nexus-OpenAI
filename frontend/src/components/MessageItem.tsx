@@ -1,20 +1,38 @@
+import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { User } from 'lucide-react';
+import { User, Copy, Check, Share2, RotateCcw, MoreHorizontal, Mail } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ChatMessage } from '../api';
 
 interface MessageItemProps {
     msg: ChatMessage;
     modelName: string;
+    onExport?: () => void;
+    onRegenerate?: () => void;
 }
 
-export function MessageItem({ msg, modelName }: MessageItemProps) {
+export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageItemProps) {
     const isBot = msg.role === 'bot';
+    const [copied, setCopied] = useState(false);
+    const [showMenu, setShowMenu] = useState(false);
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(msg.content);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleEmail = () => {
+        const subject = encodeURIComponent("Powerede GenAI Response");
+        const body = encodeURIComponent(msg.content);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        setShowMenu(false);
+    };
 
     return (
         <div className={cn(
-            "w-full py-6 md:py-10 transition-colors",
+            "w-full py-6 md:py-10 transition-colors group/msg",
             isBot ? "bg-[var(--chat-bot-bg)]/50 backdrop-blur-sm" : ""
         )}>
             <div className="max-w-4xl mx-auto px-4 md:px-6 flex gap-4 md:gap-6">
@@ -22,20 +40,22 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
                 <div className={cn(
                     "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-all text-xs font-bold",
                     isBot
-                        ? "bg-[var(--color-zayo-orange)] text-white"
+                        ? "bg-[var(--color-powerede-teal)] text-white"
                         : "bg-[var(--card-bg)] border border-[var(--border-color)] text-[var(--text-color)] opacity-60"
                 )}>
-                    {isBot ? 'Z' : <User className="w-5 h-5" />}
+                    {isBot ? 'P' : <User className="w-5 h-5" />}
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-hidden">
-                    <div className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase mb-4 opacity-50 flex items-center gap-2">
-                        {isBot ? `GENAI • ${modelName}` : 'USER • YOU'}
-                        {isBot && <span className="px-1.5 py-0.5 bg-[var(--input-bg)] border border-[var(--border-color)] rounded text-[8px] text-[var(--text-secondary)]">RAG ENABLED</span>}
+                <div className="flex-1 overflow-hidden relative">
+                    <div className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase mb-4 opacity-50 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            {isBot ? `GENAI • ${modelName}` : 'USER • YOU'}
+                            {isBot && <span className="px-1.5 py-0.5 bg-[var(--input-bg)] border border-[var(--border-color)] rounded text-[8px] text-[var(--text-secondary)]">RAG ENABLED</span>}
+                        </div>
                     </div>
 
-                    <div className="prose prose-zinc dark:prose-invert max-w-none text-[var(--text-color)] leading-loose text-[15.5px] font-medium selection:bg-orange-500/20">
+                    <div className="prose prose-zinc dark:prose-invert max-w-none text-[var(--text-color)] leading-loose text-[15.5px] font-medium selection:bg-[#29BDAB]/20">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {msg.content}
                         </ReactMarkdown>
@@ -50,11 +70,65 @@ export function MessageItem({ msg, modelName }: MessageItemProps) {
                                     href={cite.startsWith('http') ? cite : '#'}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-orange-500 text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-orange-500/30 transition-all active:scale-95"
+                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[#29BDAB] text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-[#29BDAB]/30 transition-all active:scale-95"
                                 >
                                     Source: {cite}
                                 </a>
                             ))}
+                        </div>
+                    )}
+                    {/* Action Bar (Bot Only) */}
+                    {isBot && (
+                        <div className="mt-6 flex items-center gap-1 opacity-0 group-hover/msg:opacity-100 transition-all relative">
+                            <button
+                                onClick={handleCopy}
+                                className="p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-all flex items-center gap-1.5"
+                                title="Copy message"
+                            >
+                                {copied ? <Check className="w-4 h-4 text-[#29BDAB]" /> : <Copy className="w-4 h-4" />}
+                            </button>
+
+                            <button
+                                onClick={onExport}
+                                className="p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-all"
+                                title="Export"
+                            >
+                                <Share2 className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={onRegenerate}
+                                className="p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-all"
+                                title="Regenerate"
+                            >
+                                <RotateCcw className="w-4 h-4" />
+                            </button>
+                            <div className="relative">
+                                <button
+                                    onClick={() => setShowMenu(!showMenu)}
+                                    className={cn(
+                                        "p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-all",
+                                        showMenu && "bg-[var(--hover-bg)] text-[var(--text-color)]"
+                                    )}
+                                    title="More actions"
+                                >
+                                    <MoreHorizontal className="w-4 h-4" />
+                                </button>
+
+                                {showMenu && (
+                                    <>
+                                        <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
+                                        <div className="absolute left-0 bottom-full mb-2 w-48 bg-[var(--sidebar-bg)] border border-[var(--border-color)] rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                            <button
+                                                onClick={handleEmail}
+                                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[var(--hover-bg)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-colors"
+                                            >
+                                                <Mail className="w-4 h-4" />
+                                                Send by Email
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>

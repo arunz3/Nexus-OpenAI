@@ -1,4 +1,4 @@
-import { X, Database, Globe, Shield, Plus, Trash2 } from 'lucide-react';
+import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 
@@ -7,22 +7,29 @@ interface SettingsModalProps {
     onClose: () => void;
     siteUrls: string[];
     onSaveSiteUrls: (urls: string[]) => void;
+    onSyncSite: (url: string) => void;
     theme: 'dark' | 'light' | 'system';
     onSetTheme: (t: 'dark' | 'light' | 'system') => void;
 }
 
+type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account';
 
 export function SettingsModal({
     isOpen,
     onClose,
     siteUrls,
     onSaveSiteUrls,
+    onSyncSite,
     theme,
     onSetTheme
 }: SettingsModalProps) {
     const [localUrls, setLocalUrls] = useState<string[]>(siteUrls);
     const [newUrl, setNewUrl] = useState('');
-    const [activeTab, setActiveTab] = useState<'general' | 'knowledge' | 'about'>('general');
+    const [activeTab, setActiveTab] = useState<TabType>('general');
+    const [userName, setUserName] = useState('Arun');
+    const [showKnowledge, setShowKnowledge] = useState(false);
+
+    const isLight = theme === 'light';
 
     useEffect(() => {
         setLocalUrls(siteUrls);
@@ -31,33 +38,47 @@ export function SettingsModal({
     if (!isOpen) return null;
 
     const tabs = [
-        { id: 'general', label: 'General', icon: Globe },
-        { id: 'knowledge', label: 'Knowledge', icon: Database },
-        { id: 'about', label: 'About', icon: Shield },
+        { id: 'general', label: 'General', icon: Settings },
+        { id: 'notifications', label: 'Notifications', icon: Bell },
+        { id: 'personalization', label: 'Personalization', icon: Clock },
+        { id: 'apps', label: 'Apps', icon: Layout },
+        { id: 'schedules', label: 'Schedules', icon: Clock },
+        { id: 'data-controls', label: 'Data controls', icon: Database },
+        { id: 'security', label: 'Security', icon: Lock },
+        { id: 'account', label: 'Account', icon: User },
     ];
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-2xl bg-[var(--bg-color)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden max-h-[90vh] animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className={cn(
+                "w-full max-w-[800px] h-[600px] border rounded-xl shadow-2xl flex flex-col md:flex-row overflow-hidden animate-in zoom-in-95 duration-200 transition-colors",
+                isLight ? "bg-white border-black/10" : "bg-[#171717] border-white/10"
+            )}>
 
                 {/* Sidebar */}
-                <div className="w-full md:w-56 bg-[var(--sidebar-bg)] border-b md:border-b-0 md:border-r border-[var(--border-color)] p-4 flex flex-col">
-                    <div className="flex items-center justify-between mb-6 px-2">
-                        <span className="text-sm font-bold text-[var(--text-color)]">Settings</span>
-                        <button onClick={onClose} className="md:hidden opacity-50 hover:opacity-100">
+                <div className={cn(
+                    "w-full md:w-64 border-b md:border-b-0 md:border-r p-3 flex flex-col transition-colors",
+                    isLight ? "bg-[#F9F9F9] border-black/10" : "bg-[#171717] border-white/10"
+                )}>
+                    <div className="flex items-center justify-between mb-4 md:hidden">
+                        <span className={cn("text-sm font-bold", isLight ? "text-black" : "text-white")}>Settings</span>
+                        <button onClick={onClose} className={isLight ? "text-black/50 hover:text-black" : "opacity-50 hover:opacity-100"}>
                             <X className="w-4 h-4" />
                         </button>
                     </div>
-                    <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-none">
+                    <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id as 'general' | 'knowledge' | 'about')}
+                                onClick={() => {
+                                    setActiveTab(tab.id as TabType);
+                                    setShowKnowledge(false);
+                                }}
                                 className={cn(
-                                    "flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors shrink-0 md:shrink",
+                                    "flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-colors shrink-0 md:shrink font-medium",
                                     activeTab === tab.id
-                                        ? "bg-[var(--card-bg)] text-[var(--text-color)] font-medium shadow-sm border border-[var(--border-color)]"
-                                        : "text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-color)]"
+                                        ? (isLight ? "bg-black/5 text-black" : "bg-white/10 text-white")
+                                        : (isLight ? "text-black/60 hover:bg-black/5 hover:text-black" : "text-white/60 hover:bg-white/5 hover:text-white")
                                 )}
                             >
                                 <tab.icon className="w-4 h-4" />
@@ -68,142 +89,364 @@ export function SettingsModal({
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)]">
-                        <h3 className="text-sm font-semibold text-[var(--text-color)] capitalize">{activeTab}</h3>
-                        <button onClick={onClose} className="hidden md:block opacity-40 hover:opacity-100 transition-opacity">
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
+                <div className={cn("flex-1 flex flex-col min-h-0 min-w-0 relative", isLight ? "bg-white" : "bg-[#171717]")}>
+                    <button onClick={onClose} className="absolute right-4 top-4 z-50 opacity-40 hover:opacity-100 transition-opacity">
+                        <X className={cn("w-5 h-5", isLight ? "text-black" : "text-white")} />
+                    </button>
 
-                    <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-none">
+                    <div className="flex-1 overflow-y-auto scrollbar-none px-4 md:px-10 py-8 space-y-8 w-full max-w-full">
 
+                        {/* General Tab */}
                         {activeTab === 'general' && (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-medium text-[var(--text-color)]">Theme</div>
-                                        <div className="text-xs text-[var(--text-secondary)]">Customizes the interface appearance.</div>
-                                    </div>
-                                    <select
-                                        value={theme}
-                                        onChange={(e) => onSetTheme(e.target.value as 'dark' | 'light' | 'system')}
-                                        className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-color)] outline-none focus:ring-2 focus:ring-orange-500/20"
-                                    >
-                                        <option value="light">Light</option>
-                                        <option value="dark">Dark</option>
-                                        <option value="system">System</option>
-                                    </select>
-                                </div>
-
-                                <div className="pt-6 border-t border-[var(--border-color)] flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-medium text-[var(--text-color)]">Haptic Feedback</div>
-                                        <div className="text-xs text-[var(--text-secondary)]">Enable subtle vibrations for tactile response.</div>
-                                    </div>
-                                    <div className="w-10 h-5 bg-zinc-200 dark:bg-zinc-800 rounded-full cursor-not-allowed flex items-center px-1">
-                                        <div className="w-3.5 h-3.5 bg-white rounded-full shadow-sm" />
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-
-                        {activeTab === 'knowledge' && (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>General</h2>
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-xs font-bold text-[var(--text-color)] uppercase tracking-widest opacity-60">Knowledge Sources</label>
-                                        <span className="text-[10px] bg-orange-500/10 text-orange-500 px-2 py-0.5 rounded-full font-bold">{localUrls.length} Active</span>
-                                    </div>
-
-                                    <div className="space-y-2 max-h-[200px] overflow-y-auto scrollbar-none pr-1">
-                                        {localUrls.map((url, idx) => (
-                                            <div key={idx} className="flex items-center gap-2 group">
-                                                <div className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-xs text-[var(--text-color)] truncate font-medium">
-                                                    {url}
-                                                </div>
-                                                <button
-                                                    onClick={() => setLocalUrls(localUrls.filter((_, i) => i !== idx))}
-                                                    className="p-2 text-red-500/40 hover:text-red-500 hover:bg-red-500/5 rounded-lg transition-all"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    <div className="pt-2 flex gap-2">
-                                        <input
-                                            value={newUrl}
-                                            onChange={(e) => setNewUrl(e.target.value)}
-                                            placeholder="Add new SharePoint URL..."
-                                            className="flex-1 bg-[var(--input-bg)] border border-[var(--border-color)] rounded-xl px-4 py-2 text-xs text-[var(--text-color)] outline-none focus:border-orange-500/50 transition-all"
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' && newUrl) {
-                                                    setLocalUrls([...localUrls, newUrl]);
-                                                    setNewUrl('');
-                                                }
-                                            }}
-                                        />
-                                        <button
-                                            onClick={() => {
-                                                if (newUrl) {
-                                                    setLocalUrls([...localUrls, newUrl]);
-                                                    setNewUrl('');
-                                                }
-                                            }}
-                                            className="p-2 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors"
+                                        <div>
+                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>Theme</div>
+                                            <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Choose between light and dark mode.</div>
+                                        </div>
+                                        <select
+                                            value={theme}
+                                            onChange={(e) => onSetTheme(e.target.value as 'dark' | 'light' | 'system')}
+                                            className={cn(
+                                                "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-colors",
+                                                isLight ? "bg-white border-black/10 text-black" : "bg-[#212121] border-white/10 text-white"
+                                            )}
                                         >
-                                            <Plus className="w-5 h-5" />
+                                            <option value="light">Light</option>
+                                            <option value="dark">Dark</option>
+                                            <option value="system">System</option>
+                                        </select>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>Language</div>
+                                            <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Interface language selection.</div>
+                                        </div>
+                                        <button className={cn("text-[13px] flex items-center gap-1 hover:opacity-70 transition-opacity", isLight ? "text-black/80" : "text-white/80")}>Auto-detect <ChevronRight className="w-3 h-3" /></button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Apps Tab */}
+                        {activeTab === 'apps' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Apps</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {[
+                                        { name: 'ServiceNow', icon: Activity, color: isLight ? 'bg-green-100 text-green-700' : 'bg-green-600 text-white' },
+                                        { name: 'Workday', icon: Box, color: isLight ? 'bg-blue-100 text-blue-700' : 'bg-blue-600 text-white' },
+                                        { name: 'Jira', icon: Layout, color: isLight ? 'bg-sky-100 text-sky-700' : 'bg-blue-500 text-white' },
+                                        { name: 'SharePoint', icon: Globe, color: isLight ? 'bg-teal-100 text-teal-700' : 'bg-teal-600 text-white' }
+                                    ].map((app) => (
+                                        <div key={app.name} className={cn(
+                                            "border rounded-xl p-4 flex items-center justify-between group transition-colors",
+                                            isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/10"
+                                        )}>
+                                            <div className="flex items-center gap-3">
+                                                <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", app.color)}>
+                                                    <app.icon className="w-6 h-6" />
+                                                </div>
+                                                <div>
+                                                    <div className={cn("text-[13px] font-semibold", isLight ? "text-black" : "text-white")}>{app.name}</div>
+                                                    <div className={cn("text-[11px]", isLight ? "text-black/40" : "text-white/40")}>Coming Soon</div>
+                                                </div>
+                                            </div>
+                                            <div className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold", isLight ? "bg-black/5 text-black/20" : "bg-white/5 text-white/20")}>Locked</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Data Controls Tab */}
+                        {activeTab === 'data-controls' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold mb-2", isLight ? "text-black" : "text-white")}>
+                                    {showKnowledge ? (
+                                        <button onClick={() => setShowKnowledge(false)} className="flex items-center gap-2 hover:opacity-70 transition-opacity whitespace-nowrap">
+                                            <ChevronRight className="w-5 h-5 rotate-180" /> Knowledge
+                                        </button>
+                                    ) : "Data controls"}
+                                </h2>
+
+                                {!showKnowledge ? (
+                                    <div className="space-y-4 w-full">
+                                        <div className="flex items-center justify-between">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Improve the model for everyone</div>
+                                            <button className={cn("text-[13px] flex items-center gap-1", isLight ? "text-black/50" : "text-white/50")}>Off <ChevronRight className="w-3 h-3" /></button>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Remote browser data</div>
+                                            <button className={cn("text-[13px] flex items-center gap-1", isLight ? "text-black/50" : "text-white/50")}>On <ChevronRight className="w-3 h-3" /></button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between pt-2">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Shared links</div>
+                                            <button className={cn(
+                                                "border px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                                                isLight ? "bg-white border-black/10 text-black hover:bg-black/5" : "bg-[#212121] border-white/10 text-white hover:bg-white/5"
+                                            )}>Manage</button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Knowledge</div>
+                                            <button
+                                                onClick={() => setShowKnowledge(true)}
+                                                className={cn(
+                                                    "border px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors flex items-center gap-1",
+                                                    isLight ? "bg-white border-black/10 text-black hover:bg-black/5" : "bg-[#212121] border-white/10 text-white hover:bg-white/5"
+                                                )}
+                                            >
+                                                Configure <ChevronRight className="w-3 h-3" />
+                                            </button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Archived chats</div>
+                                            <button className={cn(
+                                                "border px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                                                isLight ? "bg-white border-black/10 text-black hover:bg-black/5" : "bg-[#212121] border-white/10 text-white hover:bg-white/5"
+                                            )}>Manage</button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between pt-2">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Archive all chats</div>
+                                            <button className={cn(
+                                                "border px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                                                isLight ? "bg-white border-black/10 text-black hover:bg-black/5" : "bg-[#212121] border-white/10 text-white hover:bg-white/5"
+                                            )}>Archive all</button>
+                                        </div>
+
+                                        <div className="flex items-center justify-between pt-6 border-t border-white/5">
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Delete all chats</div>
+                                            <button className="bg-red-500/10 text-red-500 border border-red-500/20 px-4 py-1.5 rounded-lg text-[13px] font-medium hover:bg-red-500/20 transition-colors">Delete all</button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-6 w-full max-w-[480px] min-w-0 pb-4">
+                                        <div className="flex items-center justify-between gap-4 w-full min-w-0">
+                                            <div className={cn("text-[13px] font-medium truncate flex-1", isLight ? "text-black" : "text-white")}>SharePoint Indexing</div>
+                                            <span className="text-[10px] bg-[#29BDAB]/10 text-[#29BDAB] px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0">{localUrls.length} Active</span>
+                                        </div>
+
+                                        <div className="space-y-2 max-h-[220px] overflow-y-auto scrollbar-none w-full min-w-0">
+                                            {localUrls.map((url, idx) => (
+                                                <div key={idx} className={cn(
+                                                    "flex items-center gap-3 p-3 border rounded-xl group transition-all w-full min-w-0",
+                                                    isLight ? "bg-black/5 border-black/10 hover:bg-black/10" : "bg-white/5 border-white/10 hover:bg-white/10"
+                                                )}>
+                                                    <div className={cn("flex-1 text-[13px] truncate font-medium min-w-0", isLight ? "text-black" : "text-white")}>
+                                                        {url}
+                                                    </div>
+                                                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                                        <button
+                                                            onClick={() => onSyncSite(url)}
+                                                            className="p-2 text-[#29BDAB] hover:bg-[#29BDAB]/10 rounded-lg transition-all"
+                                                            title="Sync Now"
+                                                        >
+                                                            <RefreshCw className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setLocalUrls(localUrls.filter((_, i) => i !== idx))}
+                                                            className="p-2 text-red-500/60 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                            {localUrls.length === 0 && (
+                                                <div className={cn("text-center py-10 text-[13px]", isLight ? "text-black/30" : "text-white/20")}>
+                                                    No URLs added yet.
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="pt-2 flex gap-2 w-full min-w-0">
+                                            <input
+                                                value={newUrl}
+                                                onChange={(e) => setNewUrl(e.target.value)}
+                                                placeholder="Add new SharePoint URL..."
+                                                className={cn(
+                                                    "flex-1 min-w-0 border rounded-xl px-4 py-3 text-[13px] outline-none transition-all placeholder:text-opacity-20",
+                                                    isLight ? "bg-black/5 border-black/10 text-black focus:border-[#29BDAB]/50" : "bg-white/5 border-white/10 text-white focus:border-[#29BDAB]/50"
+                                                )}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && newUrl) {
+                                                        setLocalUrls([...localUrls, newUrl]);
+                                                        setNewUrl('');
+                                                    }
+                                                }}
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                    if (newUrl) {
+                                                        setLocalUrls([...localUrls, newUrl]);
+                                                        setNewUrl('');
+                                                    }
+                                                }}
+                                                className="w-12 h-12 flex items-center justify-center bg-[#29BDAB] text-white rounded-xl hover:bg-[#22A696] transition-colors shrink-0"
+                                            >
+                                                <Plus className="w-5 h-5" />
+                                            </button>
+                                        </div>
+
+                                        <div className="flex justify-end pt-4 pb-2 w-full">
+                                            <button
+                                                onClick={() => {
+                                                    onSaveSiteUrls(localUrls);
+                                                    setShowKnowledge(false);
+                                                }}
+                                                className="bg-[#29BDAB] text-white px-8 py-2.5 rounded-xl text-[13px] font-semibold hover:bg-[#22A696] transition-all active:scale-95 whitespace-nowrap shadow-sm hover:shadow-md"
+                                            >
+                                                Save Sources
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Security Tab */}
+                        {activeTab === 'security' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Security</h2>
+                                <div className="space-y-6">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <div className={cn("text-[14px] font-semibold", isLight ? "text-black" : "text-white")}>Passkeys</div>
+                                            <div className={cn("text-[13px] leading-relaxed mt-1", isLight ? "text-black/50" : "text-white/50")}>
+                                                Passkeys are secure and protect your account with multi-factor authentication. They don't require any extra steps.
+                                            </div>
+                                        </div>
+                                        <button className={cn("text-[13px] flex items-center gap-1 shrink-0 ml-4", isLight ? "text-black/80" : "text-white/80")}>Add <ChevronRight className="w-3 h-3" /></button>
+                                    </div>
+
+                                    <div className="space-y-4 pt-4">
+                                        <h3 className={cn("text-[13px] font-bold uppercase tracking-widest", isLight ? "text-black/40" : "text-white/40")}>Multi-factor authentication (MFA)</h3>
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Authenticator app</div>
+                                                <div className={cn("text-[12px]", isLight ? "text-black/40" : "text-white/40")}>Use one-time codes from an authenticator app.</div>
+                                            </div>
+                                            <div className={cn("w-10 h-5 rounded-full p-0.5 cursor-pointer flex items-center", isLight ? "bg-black/10" : "bg-white/10")}>
+                                                <div className={cn("w-4 h-4 rounded-full", isLight ? "bg-black/40" : "bg-white/40")} />
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Text message</div>
+                                                <div className={cn("text-[12px]", isLight ? "text-black/40" : "text-white/40")}>Get 6-digit verification codes by SMS or WhatsApp based on your country code</div>
+                                            </div>
+                                            <div className={cn("w-10 h-5 rounded-full p-0.5 cursor-pointer flex items-center", isLight ? "bg-black/10" : "bg-white/10")}>
+                                                <div className={cn("w-4 h-4 rounded-full", isLight ? "bg-black/40" : "bg-white/40")} />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className={cn("space-y-2 pt-4 border-t", isLight ? "border-black/5" : "border-white/5")}>
+                                        <h3 className={cn("text-[13px] font-bold uppercase", isLight ? "text-black" : "text-white")}>Trusted Devices</h3>
+                                        <p className={cn("text-[12px] leading-relaxed", isLight ? "text-black/40" : "text-white/40")}>
+                                            When you sign in on another device, it will be added here and can automatically receive device prompts for signing in.
+                                        </p>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-4">
+                                        <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Log out of this device</div>
+                                        <button className={cn(
+                                            "border px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors",
+                                            isLight ? "bg-white border-black/10 text-black hover:bg-black/5" : "bg-[#212121] border-white/10 text-white hover:bg-white/5"
+                                        )}>Log out</button>
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Log out of all devices</div>
+                                            <div className={cn("text-[11px] mt-1 max-w-[300px]", isLight ? "text-black/40" : "text-white/40")}>
+                                                Log out of all active sessions across all devices, including your current session. It may take up to 30 minutes for other devices to be logged out.
+                                            </div>
+                                        </div>
+                                        <button className="border border-red-500/40 text-red-500 px-4 py-1.5 rounded-lg text-[13px] font-medium hover:bg-red-500/10 transition-colors shrink-0">Log out all</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Account Tab */}
+                        {activeTab === 'account' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Account</h2>
+                                <div className="space-y-6">
+                                    <div className="flex items-center justify-between py-2">
+                                        <div className={cn("text-[13px]", isLight ? "text-black" : "text-white")}>Display Name</div>
+                                        <input
+                                            value={userName}
+                                            onChange={(e) => setUserName(e.target.value)}
+                                            className={cn(
+                                                "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-all text-right",
+                                                isLight ? "bg-black/5 border-black/10 text-black focus:border-[#29BDAB]/50" : "bg-white/5 border-white/10 text-white focus:border-[#29BDAB]/50"
+                                            )}
+                                            placeholder="Enter your name"
+                                        />
+                                    </div>
+
+                                    <div className={cn("pt-4 border-t", isLight ? "border-black/5" : "border-white/5")}>
+                                        <h3 className={cn("text-[15px] font-semibold mb-4", isLight ? "text-black" : "text-white")}>Integrations</h3>
+                                        <button className={cn(
+                                            "w-full flex items-center justify-center gap-3 py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98]",
+                                            isLight ? "bg-black text-white hover:bg-black/90" : "bg-white text-black hover:bg-white/90"
+                                        )}>
+                                            <svg className="w-5 h-5" viewBox="0 0 23 23">
+                                                <rect width="11" height="11" fill="#f25022" />
+                                                <rect width="11" height="11" x="12" fill="#7fba00" />
+                                                <rect width="11" height="11" y="12" fill="#00a4ef" />
+                                                <rect width="11" height="11" x="12" y="12" fill="#ffb900" />
+                                            </svg>
+                                            Sign in with Microsoft
                                         </button>
                                     </div>
-                                    <p className="text-[10px] text-[var(--text-secondary)] italic">Each URL can be a site path, page, or document library.</p>
+
+                                    <div className={cn("space-y-4 pb-4 pt-6 border-t", isLight ? "border-black/5" : "border-white/5")}>
+                                        <h3 className={cn("text-lg font-medium", isLight ? "text-black" : "text-white")}>GPT builder profile</h3>
+                                        <p className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Personalize your builder profile to connect with users of your GPTs.</p>
+
+                                        <div className={cn(
+                                            "border rounded-xl p-6 flex flex-col items-center justify-center space-y-4 relative overflow-hidden group",
+                                            isLight ? "bg-black/5 border-black/10" : "bg-[#212121] border-white/10"
+                                        )}>
+                                            <span className={cn("absolute top-4 right-4 text-[10px] uppercase font-bold", isLight ? "text-black/10" : "text-white/20")}>Preview</span>
+                                            <div className={cn("w-12 h-12 rounded-full border flex items-center justify-center", isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/20")}>
+                                                <Box className={cn("w-6 h-6", isLight ? "text-black/40" : "text-white/60")} />
+                                            </div>
+                                            <div className="text-center">
+                                                <div className="text-sm font-semibold text-[#29BDAB]">{userName}GPT</div>
+                                                <div className={cn("text-[11px] flex items-center justify-center gap-1 mt-1", isLight ? "text-black/30" : "text-white/40")}>
+                                                    By {userName} <ChevronRight className="w-2 h-2" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         )}
 
-                        {activeTab === 'about' && (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300 text-center py-4">
-                                <img
-                                    src="https://www.zayo.com/wp-content/uploads/zayo-logo-orange-1920x620.png"
-                                    alt="Zayo"
-                                    className="h-8 mx-auto grayscale opacity-50 dark:invert transition-all mb-4"
-                                />
-                                <div>
-                                    <h4 className="text-lg font-bold text-[var(--text-color)]">Zayo GenAI v2.0</h4>
-                                    <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto mt-2">
-                                        Empowering internal workflows through custom retrieval-augmented intelligence.
-                                    </p>
+
+                        {/* Dummy Tabs for consistent look */}
+                        {(['notifications', 'personalization', 'schedules'].includes(activeTab)) && (
+                            <div className="flex flex-col items-center justify-center py-20 animate-in fade-in duration-300">
+                                <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mb-4", isLight ? "bg-black/5" : "bg-white/5")}>
+                                    {activeTab === 'notifications' && <Bell className={cn("w-8 h-8", isLight ? "text-black/20" : "text-white/20")} />}
+                                    {activeTab === 'personalization' && <Clock className={cn("w-8 h-8", isLight ? "text-black/20" : "text-white/20")} />}
+                                    {activeTab === 'schedules' && <Clock className={cn("w-8 h-8", isLight ? "text-black/20" : "text-white/20")} />}
                                 </div>
-                                <div className="pt-6 border-t border-[var(--border-color)] flex items-center justify-around text-[10px] uppercase font-bold text-[var(--text-secondary)] tracking-widest">
-                                    <div>Stable Build</div>
-                                    <div className="w-1 h-1 bg-green-500 rounded-full" />
-                                    <div>January 2026</div>
-                                </div>
+                                <h3 className={cn("font-medium capitalize", isLight ? "text-black" : "text-white")}>{activeTab}</h3>
+                                <p className={cn("text-[13px] mt-1", isLight ? "text-black/40" : "text-white/40")}>Configure your {activeTab} settings here.</p>
                             </div>
                         )}
 
-                    </div>
-
-                    {/* Footer */}
-                    <div className="p-4 border-t border-[var(--border-color)] flex justify-end gap-3 bg-[var(--sidebar-bg)]/50">
-                        <button
-                            onClick={onClose}
-                            className="px-4 py-2 text-xs font-medium text-[var(--text-color)] opacity-60 hover:opacity-100 transition-opacity"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={() => {
-                                onSaveSiteUrls(localUrls);
-                                onClose();
-                            }}
-                            className="bg-[var(--color-zayo-orange)] hover:bg-[var(--color-zayo-orange-hover)] text-white px-5 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all active:scale-95"
-                        >
-                            Save Changes
-                        </button>
                     </div>
                 </div>
             </div>
