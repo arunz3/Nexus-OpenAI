@@ -19,10 +19,16 @@ def delete_session(session_id: str):
     history_service.delete_session(session_id)
     return {"status": "deleted"}
 
+@router.delete("/history")
+def clear_all_sessions():
+    """Clear all chat history"""
+    history_service.clear_all_history()
+    return {"status": "cleared"}
+
 @router.post("/chat", response_model=ChatResponse)
 def chat_endpoint(request: ChatRequest):
     session_id = request.session_id or str(uuid.uuid4())
-    return rag_service.process_chat(request.query, session_id)
+    return rag_service.process_chat(request.query, session_id, request.temporary)
 
 @router.post("/chat/file")
 async def chat_file_endpoint(
