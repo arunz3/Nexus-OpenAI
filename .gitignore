@@ -1,0 +1,17 @@
+# Environment / secrets
+.env
+
+# Debug files
+debug_*.txt
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# IDE
+.vs/
+.vscode/
