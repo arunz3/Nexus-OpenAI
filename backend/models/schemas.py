@@ -6,6 +6,7 @@ class ChatRequest(BaseModel):
     query: str
     session_id: Optional[str] = None
     model: str = "o4-mini"
+    temporary: bool = False
 
 class Message(BaseModel):
     role: str
