@@ -30,6 +30,16 @@ def parse_file_content(filename: str, content_bytes: bytes, mime_type: str = "")
                     if hasattr(shape, "text"):
                         text_content += shape.text + "\n"
         
+        elif filename.endswith('.xlsx'):
+            import openpyxl
+            wb = openpyxl.load_workbook(io.BytesIO(content_bytes), data_only=True)
+            for sheet in wb.worksheets:
+                text_content += f"Sheet: {sheet.title}\n"
+                for row in sheet.iter_rows(values_only=True):
+                    row_text = " | ".join([str(cell) for cell in row if cell is not None])
+                    if row_text.strip():
+                        text_content += row_text + "\n"
+        
         else:
             # Fallback for unknown types (or just return empty if we don't want to index garbage)
             pass
