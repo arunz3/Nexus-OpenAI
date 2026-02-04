@@ -60,6 +60,10 @@ class HistoryService:
         self.data["meta"].pop(session_id, None)
         self._save()
 
+    def clear_all_history(self):
+        self.data = {"sessions": {}, "meta": {}}
+        self._save()
+
 history_service = HistoryService()
 
 class RagService:
@@ -78,10 +82,11 @@ class RagService:
         else:
             self.search_client = None
 
-    def process_chat(self, query: str, session_id: str):
-        print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id})")
-        # 1. Save User Request
-        history_service.save_message(session_id, "user", query)
+    def process_chat(self, query: str, session_id: str, temporary: bool = False):
+        print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id}) [Temp: {temporary}]")
+        # 1. Save User Request (Skip if temporary)
+        if not temporary:
+            history_service.save_message(session_id, "user", query)
         
         citations = []
         context = ""
@@ -119,7 +124,7 @@ class RagService:
 
         # 3. Generate Answer
         system_prompt = (
-            "You are a helpful Zayo GenAI Assistant. "
+            "You are a helpful Powerede GenAI Assistant. "
             "Use the provided context to answer the user's question. "
             "If the answer is unknown, say so."
         )
@@ -148,8 +153,9 @@ class RagService:
             print(f"OpenAI Completion Error: {e}")
             answer = f"I'm sorry, I'm having trouble connecting to my brain right now. Please try again."
 
-        # 4. Save Bot Response
-        history_service.save_message(session_id, "bot", answer, citations)
+        # 4. Save Bot Response (Skip if temporary)
+        if not temporary:
+            history_service.save_message(session_id, "bot", answer, citations)
         print(f"INFO: Generated Answer ({len(answer)} chars)")
         
         return ChatResponse(answer=answer, citations=citations, session_id=session_id)
@@ -193,7 +199,7 @@ class RagService:
 
         # 3. Generate Answer
         system_prompt = (
-            "You are a helpful Zayo GenAI Assistant. "
+            "You are a helpful Powerede GenAI Assistant. "
             "Use the provided context (prioritizing the uploaded file) to answer the user's question. "
             "If the answer is unknown, say so."
         )
