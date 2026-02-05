@@ -13,7 +13,6 @@ interface ChatAreaProps {
     onSend: () => void;
     isSidebarOpen: boolean;
     onToggleSidebar: () => void;
-    siteCount?: number;
     pendingUserMsg?: string | null;
     onFileUpload?: (file: File | null) => void;
     selectedFile?: File | null;
@@ -21,6 +20,7 @@ interface ChatAreaProps {
     onToggleTemporary: () => void;
     onExport?: () => void;
     onRegenerate?: () => void;
+    onConnectSN?: () => void;
 }
 
 
@@ -32,14 +32,14 @@ export function ChatArea({
     onSend,
     isSidebarOpen,
     onToggleSidebar,
-    siteCount = 1,
     pendingUserMsg,
     onFileUpload,
     selectedFile,
     isTemporary,
     onToggleTemporary,
     onExport,
-    onRegenerate
+    onRegenerate,
+    onConnectSN
 }: ChatAreaProps) {
     const bottomRef = useRef<HTMLDivElement>(null);
     const [isListening, setIsListening] = useState(false);
@@ -88,20 +88,15 @@ export function ChatArea({
         recognition.start();
     };
 
-
-
     const suggestions = [
         { icon: Activity, label: "Project Status", sub: "What is the current status of the Atlas Phoenix project?" },
         { icon: Megaphone, label: "New Announcements", sub: "Show me the latest company news and Announcements" },
         { icon: Users, label: "Office Directory", sub: "Find contact info for the Support Center in Austin" },
     ];
 
-
-
     return (
         <div className="flex-1 flex flex-col h-full bg-[var(--bg-color)] relative font-sans transition-colors duration-300">
 
-            {/* Top Navigation / Branding */}
             {/* Top Navigation - Left Side */}
             <div className="absolute top-6 left-6 z-20 flex items-center gap-3">
                 {!isSidebarOpen && (
@@ -123,7 +118,6 @@ export function ChatArea({
 
             {/* Top Navigation - Right Side */}
             <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
-
                 <button
                     onClick={onToggleTemporary}
                     className={cn(
@@ -141,7 +135,6 @@ export function ChatArea({
             <div className="flex-1 overflow-y-auto scrollbar-none pb-32">
                 {isChatEmpty ? (
                     <div className="h-full flex flex-col items-center pt-20 sm:pt-32 md:pt-40 p-6 sm:p-10">
-
                         {/* Hero Section */}
                         <div className="mb-10 flex flex-col items-center animate-in fade-in slide-in-from-top-4 duration-1000">
                             <div className="relative mb-3">
@@ -167,6 +160,7 @@ export function ChatArea({
                                 isListening={isListening}
                                 onFileUpload={onFileUpload!}
                                 selectedFile={selectedFile || null}
+                                onConnectSN={onConnectSN!}
                             />
                         </div>
 
@@ -188,7 +182,6 @@ export function ChatArea({
                                 </button>
                             ))}
                         </div>
-
                     </div>
                 ) : (
                     <div className="flex flex-col pt-24 sm:pt-32">
@@ -205,16 +198,18 @@ export function ChatArea({
                         {loading && (
                             <div className="w-full py-10">
                                 <div className="max-w-4xl mx-auto px-4 md:px-6 flex items-start gap-4 md:gap-5">
-                                    {/* Modern Icon Box */}
                                     <div className="w-10 h-10 rounded-xl bg-[#29BDAB]/90 text-white flex items-center justify-center shrink-0 shadow-lg shadow-[#29BDAB]/10 relative overflow-hidden group">
                                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     </div>
 
-                                    {/* Loading Content */}
                                     <div className="flex flex-col gap-3 mt-0.5">
                                         <div className="text-[10px] sm:text-[11px] font-black text-[#29BDAB] uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2">
+<<<<<<< Updated upstream
                                             <span className="opacity-80">Searching. {siteCount > 1 ? `${siteCount} Knowledge Bases` : 'Internal Records'}</span>
+=======
+                                            <span className="opacity-80">Thinking</span>
+>>>>>>> Stashed changes
                                             <span className="flex gap-1">
                                                 <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.3s]" />
                                                 <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.15s]" />
@@ -222,7 +217,6 @@ export function ChatArea({
                                             </span>
                                         </div>
 
-                                        {/* Refined Skeleton Bars */}
                                         <div className="space-y-2 pt-1">
                                             <div className="h-2.5 w-64 sm:w-80 bg-[var(--text-color)]/5 rounded-full animate-pulse" />
                                             <div className="h-2.5 w-40 sm:w-48 bg-[var(--text-color)]/5 rounded-full animate-pulse opacity-60" />
@@ -236,7 +230,6 @@ export function ChatArea({
                 )}
             </div>
 
-            {/* Persistent Input (Only when chat is active) */}
             {!isChatEmpty && (
                 <div className="absolute bottom-6 sm:bottom-10 left-0 right-0 z-30 animate-in slide-in-from-bottom-10 duration-500">
                     <ChatInput
@@ -247,11 +240,11 @@ export function ChatArea({
                         isListening={isListening}
                         onFileUpload={onFileUpload!}
                         selectedFile={selectedFile || null}
+                        onConnectSN={onConnectSN!}
                     />
                 </div>
             )}
 
-            {/* Listening HUD */}
             {isListening && (
                 <div className="fixed inset-0 z-[100] bg-[var(--bg-color)]/80 backdrop-blur-xl flex flex-col items-center justify-center p-6 animate-in fade-in duration-300">
                     <div className="relative mb-8">
@@ -261,7 +254,6 @@ export function ChatArea({
                         </div>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-black text-[var(--text-color)] tracking-tighter mb-2 text-center">Listening...</h2>
-                    <p className="text-[10px] sm:text-sm font-bold text-zinc-500 uppercase tracking-[0.2em] sm:tracking-[0.3em] opacity-50 text-center px-4">Transcribing voice query to Powerede GenAI</p>
                     <button
                         onClick={handleVoiceToggle}
                         className="mt-12 px-8 py-3 bg-[var(--text-color)] text-[var(--bg-color)] rounded-2xl font-bold text-xs uppercase tracking-widest hover:scale-105 transition-all"

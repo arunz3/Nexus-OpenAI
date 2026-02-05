@@ -5,6 +5,12 @@ const api = axios.create({
 });
 
 // Types matched with Backend Pydantic models
+export interface SNAuth {
+    instance: string;
+    username: string;
+    password: string;
+}
+
 export interface SessionSummary {
     id: string;
     title: string;
@@ -42,12 +48,13 @@ export const clearAllHistory = async () => {
     await api.delete('/history');
 };
 
-export const chat = async (query: string, sessionId?: string, model: string = "gpt-4", temporary: boolean = false) => {
+export const chat = async (query: string, sessionId?: string, model: string = "gpt-4", temporary: boolean = false, snAuth?: SNAuth) => {
     const response = await api.post<ChatResponse>('/chat', {
         query,
         session_id: sessionId,
         model,
-        temporary
+        temporary,
+        sn_auth: snAuth
     });
     return response.data;
 };

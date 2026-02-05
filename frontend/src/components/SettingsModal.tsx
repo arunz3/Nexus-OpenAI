@@ -136,25 +136,37 @@ export function SettingsModal({
                                 <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Apps</h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {[
-                                        { name: 'ServiceNow', icon: Activity, color: isLight ? 'bg-green-100 text-green-700' : 'bg-green-600 text-white' },
-                                        { name: 'Workday', icon: Box, color: isLight ? 'bg-blue-100 text-blue-700' : 'bg-blue-600 text-white' },
-                                        { name: 'Jira', icon: Layout, color: isLight ? 'bg-sky-100 text-sky-700' : 'bg-blue-500 text-white' },
-                                        { name: 'SharePoint', icon: Globe, color: isLight ? 'bg-teal-100 text-teal-700' : 'bg-teal-600 text-white' }
+                                        { name: 'ServiceNow', icon: Activity, color: isLight ? 'bg-green-100/50' : 'bg-green-600/20', logo: '/servicenow_logo.png' },
+                                        { name: 'SharePoint', icon: Globe, color: isLight ? 'bg-teal-100/50' : 'bg-teal-600/20', logo: '/sharepoint.png' },
+                                        { name: 'Workday', icon: Box, color: isLight ? 'bg-blue-100/50' : 'bg-blue-600/20', logo: '/workday.png' },
+                                        { name: 'Jira', icon: Layout, color: isLight ? 'bg-sky-100/50' : 'bg-blue-500/20', logo: '/jira.png' }
                                     ].map((app) => (
                                         <div key={app.name} className={cn(
-                                            "border rounded-xl p-4 flex items-center justify-between group transition-colors",
-                                            isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/10"
+                                            "border rounded-xl p-4 flex items-center justify-between group transition-all duration-300 hover:scale-[1.02]",
+                                            isLight ? "bg-black/5 border-black/10 hover:bg-white hover:shadow-xl hover:shadow-black/5" : "bg-white/5 border-white/10 hover:bg-white/[0.08] hover:shadow-xl hover:shadow-black/20"
                                         )}>
                                             <div className="flex items-center gap-3">
-                                                <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", app.color)}>
-                                                    <app.icon className="w-6 h-6" />
+                                                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden p-2.5 transition-transform group-hover:scale-110", app.color)}>
+                                                    <img src={app.logo} alt={app.name} className="w-full h-full object-contain filter drop-shadow-sm" />
                                                 </div>
                                                 <div>
-                                                    <div className={cn("text-[13px] font-semibold", isLight ? "text-black" : "text-white")}>{app.name}</div>
-                                                    <div className={cn("text-[11px]", isLight ? "text-black/40" : "text-white/40")}>Coming Soon</div>
+                                                    <div className={cn("text-[13px] font-bold tracking-tight", isLight ? "text-black" : "text-white")}>{app.name}</div>
+                                                    <div className={cn("text-[10px] font-bold uppercase tracking-widest mt-0.5",
+                                                        (app.name === 'ServiceNow' || app.name === 'SharePoint')
+                                                            ? "text-green-500"
+                                                            : (isLight ? "text-black/40" : "text-white/40")
+                                                    )}>
+                                                        {(app.name === 'ServiceNow' || app.name === 'SharePoint') ? 'Connected' : 'Coming Soon'}
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold", isLight ? "bg-black/5 text-black/20" : "bg-white/5 text-white/20")}>Locked</div>
+                                            <div className={cn("px-2.5 py-1 rounded-lg text-[9px] uppercase font-black tracking-widest border transition-all",
+                                                (app.name === 'ServiceNow' || app.name === 'SharePoint')
+                                                    ? "bg-green-500/10 text-green-500 border-green-500/20"
+                                                    : (isLight ? "bg-black/5 text-black/20 border-black/5" : "bg-white/5 text-white/10 border-white/5")
+                                            )}>
+                                                {(app.name === 'ServiceNow' || app.name === 'SharePoint') ? 'Active' : "Locked"}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

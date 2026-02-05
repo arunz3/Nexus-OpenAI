@@ -66,6 +66,8 @@ class HistoryService:
 
 history_service = HistoryService()
 
+from services.servicenow import servicenow_service, ServiceNowService
+
 class RagService:
     def __init__(self):
         self.oa_client = openai.AzureOpenAI(
@@ -82,7 +84,59 @@ class RagService:
         else:
             self.search_client = None
 
+<<<<<<< Updated upstream
     def process_chat(self, query: str, session_id: str, temporary: bool = False):
+=======
+        self.tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_servicenow_incident",
+                    "description": "Create a new support incident in ServiceNow when the user reports an issue or needs help.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "short_description": {"type": "string", "description": "A brief summary of the issue."},
+                            "description": {"type": "string", "description": "A detailed description of the problem."},
+                            "urgency": {"type": "string", "enum": ["1", "2", "3"], "description": "1=High, 2=Medium, 3=Low"},
+                            "impact": {"type": "string", "enum": ["1", "2", "3"], "description": "1=High, 2=Medium, 3=Low"}
+                        },
+                        "required": ["short_description", "description"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_servicenow_incident_status",
+                    "description": "Get the current status of a ServiceNow incident using its incident number (e.g., INC0010001).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "number": {"type": "string", "description": "The incident number."}
+                        },
+                        "required": ["number"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "search_servicenow_kb",
+                    "description": "Search for knowledge base articles in ServiceNow to find solutions to problems.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {"type": "string", "description": "The search term or question to find in the KB."}
+                        },
+                        "required": ["query"]
+                    }
+                }
+            }
+        ]
+
+    def process_chat(self, query: str, session_id: str, temporary: bool = False, sn_auth: dict = None):
+>>>>>>> Stashed changes
         print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id}) [Temp: {temporary}]")
         # 1. Save User Request (Skip if temporary)
         if not temporary:
@@ -90,6 +144,16 @@ class RagService:
         
         citations = []
         context = ""
+
+        # Initialize ServiceNow service (dynamic or static)
+        if sn_auth:
+            sn_service = ServiceNowService(
+                instance_url=sn_auth.get("instance"),
+                username=sn_auth.get("username"),
+                password=sn_auth.get("password")
+            )
+        else:
+            sn_service = servicenow_service
         
         # 2. RAG Retrieval
         if self.search_client:
@@ -122,11 +186,14 @@ class RagService:
             except Exception as e:
                 print(f"RAG Error: {e}")
 
-        # 3. Generate Answer
+        # 3. Generate Answer (with Tool Support)
         system_prompt = (
             "You are a helpful Powerede GenAI Assistant. "
             "Use the provided context to answer the user's question. "
-            "If the answer is unknown, say so."
+            "You can also perform ServiceNow operations using your tools if the user requests them.\n"
+            "IMPORTANT: Do NOT include full URLs or links (starting with http) directly in your text response. "
+            "The system will automatically display relevant links as 'Source' buttons below your message. "
+            "If you perform an action or find a document, simply mention it and the user can find the link in the Sources section."
         )
         if context:
             system_prompt += f"\n\nCONTEXT:\n{context}"
@@ -136,19 +203,83 @@ class RagService:
         # History Context (Last 10 messages)
         full_hist = history_service.get_session_messages(session_id)
         for m in full_hist[-10:]:
-             # OpenAI strictly requires 'user', 'assistant', 'system' (and 'developer' in newer models)
              role = "assistant" if m["role"] == "bot" else m["role"]
              if role not in ["user", "assistant", "system", "developer"]:
                  role = "user"
              messages.append({"role": role, "content": m["content"]})
 
-        # Completion
+        # Initial call to check for tools
         try:
             comp = self.oa_client.chat.completions.create(
                 model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
-                messages=messages
+                messages=messages,
+                tools=self.tools,
+                tool_choice="auto"
             )
-            answer = comp.choices[0].message.content
+            response_message = comp.choices[0].message
+            tool_calls = response_message.tool_calls
+            
+            if tool_calls:
+                print(f"INFO: Handling {len(tool_calls)} tool calls...")
+                messages.append(response_message)
+                
+                tool_citations = []
+                for tool_call in tool_calls:
+                    function_name = tool_call.function.name
+                    function_args = json.loads(tool_call.function.arguments)
+                    
+                    print(f"INFO: Calling Tool: {function_name}")
+                    if function_name == "create_servicenow_incident":
+                        res = sn_service.create_incident(**function_args)
+                    elif function_name == "get_servicenow_incident_status":
+                        res = sn_service.get_incident_status(**function_args)
+                    elif function_name == "search_servicenow_kb":
+                        res = sn_service.search_kb(**function_args)
+                    else:
+                        res = {"error": "Invalid tool call"}
+                    
+                    # Extract links for citations
+                    if isinstance(res, dict):
+                        if res.get("link"):
+                            if res["link"] not in tool_citations:
+                                tool_citations.append(res["link"])
+                        if res.get("articles"):
+                            for art in res["articles"]:
+                                if art.get("link") and art["link"] not in tool_citations:
+                                    tool_citations.append(art["link"])
+
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": function_name,
+                        "content": json.dumps(res)
+                    })
+                
+                # If tool was called, we prioritize tool citations and discard RAG ones 
+                if tool_citations:
+                    citations = tool_citations
+
+                # Second call to get final answer
+                final_comp = self.oa_client.chat.completions.create(
+                    model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
+                    messages=messages
+                )
+                answer = final_comp.choices[0].message.content
+
+                # Heuristic to clear RAG citations for generic greetings/short talk if no tool was used
+                if not tool_calls and len(answer.split()) < 20:
+                    greetings = ["hi", "hello", "hey", "how are you", "good morning", "good afternoon"]
+                    if any(g in answer.lower() for g in greetings):
+                        citations = []
+
+            else:
+                answer = response_message.content
+                # If no tools called, also apply greeting check for direct responses
+                if len(answer.split()) < 20:
+                    greetings = ["hi", "hello", "hey", "how are you", "good morning", "good afternoon"]
+                    if any(g in answer.lower() for g in greetings):
+                        citations = []
+
         except Exception as e:
             print(f"OpenAI Completion Error: {e}")
             answer = f"I'm sorry, I'm having trouble connecting to my brain right now. Please try again."

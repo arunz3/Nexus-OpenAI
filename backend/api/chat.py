@@ -3,6 +3,7 @@ from typing import List
 from services.rag import rag_service, history_service
 from models.schemas import ChatRequest, ChatResponse, SessionSummary, Message
 import uuid
+from utils.parsers import parse_file_content
 
 router = APIRouter()
 
@@ -28,7 +29,12 @@ def clear_all_sessions():
 @router.post("/chat", response_model=ChatResponse)
 def chat_endpoint(request: ChatRequest):
     session_id = request.session_id or str(uuid.uuid4())
+<<<<<<< Updated upstream
     return rag_service.process_chat(request.query, session_id, request.temporary)
+=======
+    sn_auth_dict = request.sn_auth.model_dump() if request.sn_auth else None
+    return rag_service.process_chat(request.query, session_id, request.temporary, sn_auth=sn_auth_dict)
+>>>>>>> Stashed changes
 
 @router.post("/chat/file")
 async def chat_file_endpoint(
@@ -43,7 +49,6 @@ async def chat_file_endpoint(
     content = await file.read()
     
     # Parse based on extension
-    from utils.parsers import parse_file_content
     text_content = parse_file_content(file.filename, content)
     
     if not text_content:

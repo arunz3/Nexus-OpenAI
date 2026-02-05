@@ -64,17 +64,39 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageI
                     {/* Citations */}
                     {msg.citations && msg.citations.length > 0 && (
                         <div className="mt-8 flex flex-wrap gap-2">
-                            {msg.citations.map((cite, cIdx) => (
-                                <a
-                                    key={cIdx}
-                                    href={cite.startsWith('http') ? cite : '#'}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[#29BDAB] text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border border-[var(--border-color)] max-w-[250px] truncate shadow-sm hover:border-[#29BDAB]/30 transition-all active:scale-95"
-                                >
-                                    Source: {cite}
-                                </a>
-                            ))}
+                            {msg.citations.map((cite, cIdx) => {
+                                const isSharePoint = cite.includes('sharepoint.com');
+                                const isServiceNow = cite.includes('service-now.com');
+
+                                let label = cite;
+                                if (isSharePoint) {
+                                    // Try to extract filename or just show SharePoint
+                                    const parts = cite.split('/');
+                                    label = `SharePoint: ${parts[parts.length - 1] || 'Document'}`;
+                                } else if (isServiceNow) {
+                                    if (cite.includes('incident.do')) label = "ServiceNow: Incident";
+                                    else if (cite.includes('kb_view')) label = "ServiceNow: KB Article";
+                                    else label = "ServiceNow: Link";
+                                }
+
+                                return (
+                                    <a
+                                        key={cIdx}
+                                        href={cite.startsWith('http') ? cite : '#'}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={cn(
+                                            "text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border max-w-[280px] truncate shadow-sm transition-all active:scale-95 flex items-center gap-2",
+                                            isServiceNow
+                                                ? "bg-green-500/5 text-green-600 border-green-500/20 hover:border-green-500/40"
+                                                : "bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[#29BDAB] border-[var(--border-color)] hover:border-[#29BDAB]/30"
+                                        )}
+                                    >
+                                        <div className={cn("w-1.5 h-1.5 rounded-full animate-pulse", isServiceNow ? "bg-green-500" : "bg-[#29BDAB]")} />
+                                        SOURCE: {label}
+                                    </a>
+                                );
+                            })}
                         </div>
                     )}
                     {/* Action Bar (Bot Only) */}

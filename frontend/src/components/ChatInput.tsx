@@ -10,6 +10,7 @@ interface ChatInputProps {
     isListening: boolean;
     onFileUpload: (file: File | null) => void;
     selectedFile: File | null;
+    onConnectSN: () => void;
 }
 
 export function ChatInput({
@@ -19,7 +20,8 @@ export function ChatInput({
     onVoiceToggle,
     isListening,
     onFileUpload,
-    selectedFile
+    selectedFile,
+    onConnectSN
 }: ChatInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -43,10 +45,6 @@ export function ChatInput({
     const handleSend = () => {
         if (!query.trim() && !selectedFile) return;
         onSend();
-        // File clearing is handled by parent via onSuccess usually, 
-        // but if we want to optimistic clear, we call onFileUpload(null).
-        // However, App.tsx handles clearing after mutation. 
-        // We should just trust props.
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,12 +52,8 @@ export function ChatInput({
         if (file) {
             onFileUpload(file);
         }
-        // Check this: we need to reset value to allow re-selecting same file if it was cleared externally
-        // But we can't do it here easily immediately if we want `onChange` to trigger again.
-        // Better: reset value when `selectedFile` becomes null.
     };
 
-    // Effect to clear input if selectedFile is null
     useEffect(() => {
         if (!selectedFile && fileInputRef.current) {
             fileInputRef.current.value = '';
@@ -76,9 +70,7 @@ export function ChatInput({
                         <FileText className="w-3.5 h-3.5 text-[#29BDAB]" />
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
-                            onClick={() => {
-                                onFileUpload(null);
-                            }}
+                            onClick={() => onFileUpload(null)}
                             className="p-1 hover:bg-[var(--hover-bg)] rounded-full transition-colors"
                         >
                             <X className="w-3 h-3 opacity-50" />
@@ -108,7 +100,7 @@ export function ChatInput({
                         <button
                             onClick={() => fileInputRef.current?.click()}
                             className="p-2 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] transition-all opacity-60 hover:opacity-100"
-                            title="Attach PDF"
+                            title="Attach Document"
                         >
                             <Paperclip className="w-4 h-4" />
                         </button>
@@ -131,13 +123,23 @@ export function ChatInput({
                                             <span className="w-4 h-4 flex items-center justify-center">🔗</span>
                                             Connect URL
                                         </button>
-                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
-                                            <span className="w-4 h-4 flex items-center justify-center">🛠</span>
+                                        <button
+                                            onClick={() => {
+                                                onConnectSN();
+                                                setIsMenuOpen(false);
+                                            }}
+                                            className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors"
+                                        >
+                                            <div className="w-4 h-4 rounded shadow-sm overflow-hidden shrink-0">
+                                                <img src="/servicenow_logo.png" alt="ServiceNow" className="w-full h-full object-contain" />
+                                            </div>
                                             ServiceNow
                                         </button>
                                         <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
-                                            <span className="w-4 h-4 flex items-center justify-center">🐙</span>
-                                            Jira
+                                            <div className="w-4 h-4 rounded shadow-sm overflow-hidden shrink-0">
+                                                <img src="/jira.png" alt="Jira" className="w-full h-full object-contain" />
+                                            </div>
+                                            Jira Issue
                                         </button>
                                     </div>
                                     <div className="bg-[var(--hover-bg)] px-3 py-1.5 border-t border-[var(--border-color)]">
@@ -172,9 +174,8 @@ export function ChatInput({
                 </div>
             </div>
 
-            {/* Disclaimer */}
             <div className="text-center mt-2.5 text-[8px] font-bold text-[var(--text-secondary)] opacity-30 tracking-[0.3em] uppercase">
-                Powerede Confidential • Private Intelligence v2.0
+                Powerede GenAI Assistant • v2.0
             </div>
         </div>
     );

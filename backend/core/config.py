@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     # SharePoint Config
     SHAREPOINT_SITE_URL: str = ""
     
+    # ServiceNow Config
+    SN_INSTANCE: str = ""
+    SN_USERNAME: str = ""
+    SN_PASSWORD: str = ""
+    
     # Logic Settings
     MAX_HISTORY: int = 20
 

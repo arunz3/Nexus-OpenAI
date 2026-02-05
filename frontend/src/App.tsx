@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
 import { SettingsModal } from './components/SettingsModal'; // New Import
-import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory } from './api';
+import { ServiceNowConnectModal } from './components/ServiceNowConnectModal';
+import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory, type SNAuth } from './api';
 
 function App() {
   const queryClient = useQueryClient();
@@ -18,6 +19,13 @@ function App() {
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
     return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'dark';
   });
+
+  // ServiceNow Auth State
+  const [snAuth, setSnAuth] = useState<SNAuth | null>(() => {
+    const saved = localStorage.getItem('sn_auth');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [isSNModalOpen, setIsSNModalOpen] = useState(false);
 
   // Theme Effect
   useEffect(() => {
@@ -77,7 +85,7 @@ function App() {
         const { chatWithFile } = await import('./api');
         return await chatWithFile(userQuery, file, currentSessionId || undefined, 'o4-mini');
       }
-      return await chat(userQuery, currentSessionId || undefined, 'o4-mini', isTemporary);
+      return await chat(userQuery, currentSessionId || undefined, 'o4-mini', isTemporary, snAuth || undefined);
     },
     onSuccess: (data) => {
       // If new session, set ID
@@ -228,6 +236,7 @@ function App() {
         onToggleTemporary={() => setIsTemporary(!isTemporary)}
         onExport={handleExport}
         onRegenerate={handleRegenerate}
+        onConnectSN={() => setIsSNModalOpen(true)}
       />
 
       <SettingsModal
@@ -238,6 +247,17 @@ function App() {
         onSyncSite={(url) => indexMutation.mutate(url)}
         theme={theme}
         onSetTheme={setTheme}
+      />
+
+      <ServiceNowConnectModal
+        isOpen={isSNModalOpen}
+        onClose={() => setIsSNModalOpen(false)}
+        onConnect={(auth) => {
+          setSnAuth(auth);
+          localStorage.setItem('sn_auth', JSON.stringify(auth));
+        }}
+        currentAuth={snAuth}
+        isLight={theme === 'light'}
       />
     </div>
   );

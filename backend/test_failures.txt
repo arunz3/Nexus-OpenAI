@@ -1,0 +1,215 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.0.2, pluggy-1.6.0 -- C:\Arun\Projects\POC-OPENAI-GPT\backend\env\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Arun\Projects\POC-OPENAI-GPT\backend
+plugins: anyio-4.12.1, asyncio-1.3.0, mock-3.15.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_api.py::test_health PASSED                                    [ 14%]
+tests/test_api.py::test_sync_status PASSED                               [ 28%]
+tests/test_api.py::test_get_history FAILED                               [ 42%]
+tests/test_api.py::test_get_session_history PASSED                       [ 57%]
+tests/test_api.py::test_delete_session PASSED                            [ 71%]
+tests/test_api.py::test_chat_endpoint PASSED                             [ 85%]
+tests/test_api.py::test_chat_file_endpoint FAILED                        [100%]
+
+================================== FAILURES ===================================
+______________________________ test_get_history _______________________________
+
+client = <starlette.testclient.TestClient object at 0x00000269663CC690>
+mocker = <pytest_mock.plugin.MockerFixture object at 0x00000269663CDBD0>
+
+    def test_get_history(client, mocker):
+        """Test get chat history."""
+        mocker.patch("services.rag.history_service.get_history", return_value=[
+            {"session_id": "test-1", "title": "Test Title", "timestamp": "2023-01-01T00:00:00"}
+        ])
+>       response = client.get("/api/history")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_api.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+env\Lib\site-packages\starlette\testclient.py:473: in get
+    return super().get(
+env\Lib\site-packages\httpx\_client.py:1053: in get
+    return self.request(
+env\Lib\site-packages\starlette\testclient.py:445: in request
+    return super().request(
+env\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+env\Lib\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+env\Lib\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+env\Lib\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+env\Lib\site-packages\httpx\_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+env\Lib\site-packages\starlette\testclient.py:348: in handle_request
+    raise exc
+env\Lib\site-packages\starlette\testclient.py:345: in handle_request
+    portal.call(self.app, scope, receive, send)
+env\Lib\site-packages\anyio\from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\arunv\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py:450: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+C:\Users\arunv\AppData\Local\Python\pythoncore-3.14-64\Lib\concurrent\futures\_base.py:395: in __get_result
+    raise self._exception
+env\Lib\site-packages\anyio\from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+env\Lib\site-packages\fastapi\applications.py:1135: in __call__
+    await super().__call__(scope, receive, send)
+env\Lib\site-packages\starlette\applications.py:107: in __call__
+    await self.middleware_stack(scope, receive, send)
+env\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+env\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+env\Lib\site-packages\starlette\middleware\cors.py:85: in __call__
+    await self.app(scope, receive, send)
+env\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+env\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+env\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+env\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+env\Lib\site-packages\starlette\routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+env\Lib\site-packages\starlette\routing.py:736: in app
+    await route.handle(scope, receive, send)
+env\Lib\site-packages\starlette\routing.py:290: in handle
+    await self.app(scope, receive, send)
+env\Lib\site-packages\fastapi\routing.py:115: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+env\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+env\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+env\Lib\site-packages\fastapi\routing.py:101: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+env\Lib\site-packages\fastapi\routing.py:377: in app
+    content = await serialize_response(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def serialize_response(
+        *,
+        field: Optional[ModelField] = None,
+        response_content: Any,
+        include: Optional[IncEx] = None,
+        exclude: Optional[IncEx] = None,
+        by_alias: bool = True,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        is_coroutine: bool = True,
+        endpoint_ctx: Optional[EndpointContext] = None,
+    ) -> Any:
+        if field:
+            errors = []
+            if is_coroutine:
+                value, errors_ = field.validate(response_content, {}, loc=("response",))
+            else:
+                value, errors_ = await run_in_threadpool(
+                    field.validate, response_content, {}, loc=("response",)
+                )
+            if isinstance(errors_, list):
+                errors.extend(errors_)
+            if errors:
+                ctx = endpoint_ctx or EndpointContext()
+>               raise ResponseValidationError(
+                    errors=errors,
+                    body=response_content,
+                    endpoint_ctx=ctx,
+                )
+E               fastapi.exceptions.ResponseValidationError: 2 validation errors:
+E                 {'type': 'missing', 'loc': ('response', 0, 'id'), 'msg': 'Field required', 'input': {'session_id': 'test-1', 'title': 'Test Title', 'timestamp': '2023-01-01T00:00:00'}}
+E                 {'type': 'missing', 'loc': ('response', 0, 'updated_at'), 'msg': 'Field required', 'input': {'session_id': 'test-1', 'title': 'Test Title', 'timestamp': '2023-01-01T00:00:00'}}
+E               
+E                 File "C:\Arun\Projects\POC-OPENAI-GPT\backend\api\chat.py", line 9, in get_history
+E                   GET /api/history
+
+env\Lib\site-packages\fastapi\routing.py:215: ResponseValidationError
+___________________________ test_chat_file_endpoint ___________________________
+
+client = <starlette.testclient.TestClient object at 0x0000026966534C00>
+mocker = <pytest_mock.plugin.MockerFixture object at 0x000002696638FAC0>
+
+    def test_chat_file_endpoint(client, mocker):
+        """Test chat with file endpoint."""
+>       mocker.patch("api.chat.parse_file_content", return_value="File content text")
+
+tests\test_api.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+env\Lib\site-packages\pytest_mock\plugin.py:448: in __call__
+    return self._start_patch(
+env\Lib\site-packages\pytest_mock\plugin.py:266: in _start_patch
+    mocked: MockType = p.start()
+                       ^^^^^^^^^
+C:\Users\arunv\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py:1660: in start
+    result = self.__enter__()
+             ^^^^^^^^^^^^^^^^
+C:\Users\arunv\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py:1503: in __enter__
+    original, local = self.get_original()
+                      ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unittest.mock._patch object at 0x0000026967F1C210>
+
+    def get_original(self):
+        target = self.getter()
+        name = self.attribute
+    
+        original = DEFAULT
+        local = False
+    
+        try:
+            original = target.__dict__[name]
+        except (AttributeError, KeyError):
+            original = getattr(target, name, DEFAULT)
+        else:
+            local = True
+    
+        if name in _builtins and isinstance(target, ModuleType):
+            self.create = True
+    
+        if not self.create and original is DEFAULT:
+>           raise AttributeError(
+                "%s does not have the attribute %r" % (target, name)
+            )
+E           AttributeError: <module 'api.chat' from 'C:\\Arun\\Projects\\POC-OPENAI-GPT\\backend\\api\\chat.py'> does not have the attribute 'parse_file_content'
+
+C:\Users\arunv\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py:1473: AttributeError
+============================== warnings summary ===============================
+tests/test_api.py::test_health
+  C:\Arun\Projects\POC-OPENAI-GPT\backend\main.py:44: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/test_api.py::test_health
+  C:\Arun\Projects\POC-OPENAI-GPT\backend\env\Lib\site-packages\fastapi\applications.py:4576: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_get_history - fastapi.exceptions.ResponseValid...
+FAILED tests/test_api.py::test_chat_file_endpoint - AttributeError: <module '...
+=================== 2 failed, 5 passed, 2 warnings in 1.88s ===================
