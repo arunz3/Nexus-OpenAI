@@ -205,11 +205,7 @@ export function ChatArea({
 
                                     <div className="flex flex-col gap-3 mt-0.5">
                                         <div className="text-[10px] sm:text-[11px] font-black text-[#29BDAB] uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2">
-<<<<<<< Updated upstream
-                                            <span className="opacity-80">Searching. {siteCount > 1 ? `${siteCount} Knowledge Bases` : 'Internal Records'}</span>
-=======
                                             <span className="opacity-80">Thinking</span>
->>>>>>> Stashed changes
                                             <span className="flex gap-1">
                                                 <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.3s]" />
                                                 <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.15s]" />

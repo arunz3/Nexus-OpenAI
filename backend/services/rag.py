@@ -84,9 +84,6 @@ class RagService:
         else:
             self.search_client = None
 
-<<<<<<< Updated upstream
-    def process_chat(self, query: str, session_id: str, temporary: bool = False):
-=======
         self.tools = [
             {
                 "type": "function",
@@ -136,7 +133,6 @@ class RagService:
         ]
 
     def process_chat(self, query: str, session_id: str, temporary: bool = False, sn_auth: dict = None):
->>>>>>> Stashed changes
         print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id}) [Temp: {temporary}]")
         # 1. Save User Request (Skip if temporary)
         if not temporary:
