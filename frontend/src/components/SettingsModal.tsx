@@ -1,4 +1,4 @@
-import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity } from 'lucide-react';
+import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity, Link } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 import { useLanguage, LANGUAGES, type Language } from '../lib/LanguageContext';
@@ -13,7 +13,7 @@ interface SettingsModalProps {
     onSetTheme: (t: 'dark' | 'light' | 'system') => void;
 }
 
-type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account';
+type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account' | 'shared-links';
 
 export function SettingsModal({
     isOpen,
@@ -43,8 +43,9 @@ export function SettingsModal({
     const tabs = [
         { id: 'general', label: t('general'), icon: Settings },
         { id: 'apps', label: t('apps'), icon: Layout },
-        { id: 'data-controls', label: 'Data controls', icon: Database }, // Keeping data controls English for now or add to dict
-        { id: 'security', label: t('security') || 'Security', icon: Lock }, // Add security if missing
+        { id: 'shared-links', label: 'Shared Links', icon: Link }, // Added
+        { id: 'data-controls', label: 'Data controls', icon: Database },
+        { id: 'security', label: t('security') || 'Security', icon: Lock },
         { id: 'account', label: 'Account', icon: User },
     ];
 
@@ -137,6 +138,69 @@ export function SettingsModal({
                                             ))}
                                         </select>
                                     </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Account Tab */}
+                        {activeTab === 'account' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Account Settings</h2>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className={cn("block text-[13px] font-medium mb-1.5", isLight ? "text-black" : "text-white")}>
+                                            Display Name
+                                        </label>
+                                        <div className="flex gap-3">
+                                            <input
+                                                type="text"
+                                                value={userName}
+                                                onChange={(e) => setUserName(e.target.value)}
+                                                className={cn(
+                                                    "flex-1 border rounded-lg px-4 py-2 text-[13px] outline-none transition-all",
+                                                    isLight
+                                                        ? "bg-white border-black/10 text-black placeholder:text-black/30 focus:border-black/30"
+                                                        : "bg-[#212121] border-white/10 text-white placeholder:text-white/30 focus:border-white/30"
+                                                )}
+                                                placeholder="Enter your name"
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                    localStorage.setItem('user_display_name', userName);
+                                                    window.dispatchEvent(new Event('user_profile_updated'));
+                                                    const btn = document.activeElement as HTMLElement;
+                                                    if (btn) {
+                                                        btn.innerText = "Saved";
+                                                        setTimeout(() => btn.innerText = "Save", 2000);
+                                                    }
+                                                }}
+                                                className={cn(
+                                                    "px-5 py-2 text-[13px] font-medium rounded-lg transition-all border",
+                                                    isLight
+                                                        ? "border-black/10 hover:bg-black/5 text-black"
+                                                        : "border-white/10 hover:bg-white/5 text-white"
+                                                )}
+                                            >
+                                                Save
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Shared Links Tab */}
+                        {activeTab === 'shared-links' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Shared Links</h2>
+                                <div className="space-y-4">
+                                    <div className={cn("text-[13px] opacity-60 text-center py-10 border border-dashed rounded-xl", isLight ? "border-black/10" : "border-white/10")}>
+                                        No shared links yet.
+                                    </div>
+                                    <button className={cn("w-full py-2 rounded-lg text-xs font-medium border border-dashed hover:opacity-70 transition-opacity",
+                                        isLight ? "border-black/20 text-black/50" : "border-white/20 text-white/50")}>
+                                        Manage Shared Links
+                                    </button>
                                 </div>
                             </div>
                         )}
