@@ -7,6 +7,20 @@ This project is a Proof of Concept (POC) for a Retrieval-Augmented Generation (R
 - `backend/`: FastAPI server for RAG logic, indexing, and chat history.
 - `frontend/`: React + Vite + Tailwind CSS dashboard.
 
+## Features
+
+- **RAG Chatbot**: Powered by Azure OpenAI and Azure AI Search for context-aware responses.
+- **ServiceNow Integration**:
+    - Create and track incidents.
+    - Search Knowledge Base (KB) articles.
+    - **Service Catalog**: Browse catalogs, categories, and items.
+    - **Order Management**: Directly order catalog items via chat.
+    - **Admin Operations**: Create new service catalogs and catalog items.
+- **Jira Integration**: Create and search Jira issues.
+- **File Analysis**: Upload and chat with PDF, Docx, and CSV files.
+- **Multi-language Support**: Seamlessly switch between languages.
+- **Modern UI**: Dark mode support, floating chat widget, and responsive design.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) (v18 or higher)
