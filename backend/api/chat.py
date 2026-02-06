@@ -30,7 +30,15 @@ def clear_all_sessions():
 def chat_endpoint(request: ChatRequest):
     session_id = request.session_id or str(uuid.uuid4())
     sn_auth_dict = request.sn_auth.model_dump() if request.sn_auth else None
-    return rag_service.process_chat(request.query, session_id, request.temporary, sn_auth=sn_auth_dict)
+    jira_auth_dict = request.jira_auth.model_dump() if request.jira_auth else None
+    return rag_service.process_chat(
+        request.query, 
+        session_id, 
+        request.temporary, 
+        sn_auth=sn_auth_dict, 
+        jira_auth=jira_auth_dict,
+        language=request.language
+    )
 
 @router.post("/chat/file")
 async def chat_file_endpoint(

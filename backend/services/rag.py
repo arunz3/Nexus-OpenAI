@@ -30,7 +30,7 @@ class HistoryService:
         with open(HISTORY_FILE, "w") as f:
             json.dump(self.data, f)
 
-    def save_message(self, session_id: str, role: str, content: str, citations: List[str] = None):
+    def save_message(self, session_id: str, role: str, content: str, citations: List[str] = None, temporary: bool = False):
         if session_id not in self.data["sessions"]:
             self.data["sessions"][session_id] = []
         
@@ -40,6 +40,9 @@ class HistoryService:
             "citations": citations or []
         })
         
+        if temporary:
+            return
+
         # Meta update
         if session_id not in self.data["meta"]:
             title = " ".join(content.split()[:5]) if role == "user" else "New Chat"
@@ -67,6 +70,7 @@ class HistoryService:
 history_service = HistoryService()
 
 from services.servicenow import servicenow_service, ServiceNowService
+from services.jira import jira_service, JiraService
 
 class RagService:
     def __init__(self):
@@ -129,14 +133,44 @@ class RagService:
                         "required": ["query"]
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_jira_issue",
+                    "description": "Create a new issue/ticket in Jira.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "project_key": {"type": "string", "description": "The project key (e.g., 'PROJ', 'KAN')."},
+                            "summary": {"type": "string", "description": "Summary/Title of the issue."},
+                            "description": {"type": "string", "description": "Detailed description of the issue."},
+                            "issue_type": {"type": "string", "description": "Type of issue (Task, Bug, Story). Default is Task.", "default": "Task"}
+                        },
+                        "required": ["project_key", "summary", "description"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "search_jira_issues",
+                    "description": "Search for Jira issues using JQL.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "jql": {"type": "string", "description": "JQL query string (e.g., 'project = PROJ AND status = Open')."}
+                        },
+                        "required": ["jql"]
+                    }
+                }
             }
         ]
 
-    def process_chat(self, query: str, session_id: str, temporary: bool = False, sn_auth: dict = None):
-        print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id}) [Temp: {temporary}]")
-        # 1. Save User Request (Skip if temporary)
-        if not temporary:
-            history_service.save_message(session_id, "user", query)
+    def process_chat(self, query: str, session_id: str, temporary: bool = False, sn_auth: dict = None, jira_auth: dict = None, language: str = "en"):
+        print(f"INFO: Processing Chat Query: '{query}' (Session: {session_id}) [Temp: {temporary}] [Lang: {language}]")
+        # 1. Save User Request (Skip if temporary, no wait, save to memory if temporary)
+        history_service.save_message(session_id, "user", query, temporary=temporary)
         
         citations = []
         context = ""
@@ -150,6 +184,15 @@ class RagService:
             )
         else:
             sn_service = servicenow_service
+            
+        if jira_auth:
+            j_service = JiraService(
+                instance_url=jira_auth.get("instance"),
+                username=jira_auth.get("username"),
+                api_token=jira_auth.get("api_token")
+            )
+        else:
+            j_service = jira_service
         
         # 2. RAG Retrieval
         if self.search_client:
@@ -183,8 +226,10 @@ class RagService:
                 print(f"RAG Error: {e}")
 
         # 3. Generate Answer (with Tool Support)
+        # 3. Generate Answer (with Tool Support)
         system_prompt = (
-            "You are a helpful Powerede GenAI Assistant. "
+            f"You are a helpful Powerede GenAI Assistant. "
+            f"You MUST respond in the following language: {language}. "
             "Use the provided context to answer the user's question. "
             "You can also perform ServiceNow operations using your tools if the user requests them.\n"
             "IMPORTANT: Do NOT include full URLs or links (starting with http) directly in your text response. "
@@ -231,6 +276,10 @@ class RagService:
                         res = sn_service.get_incident_status(**function_args)
                     elif function_name == "search_servicenow_kb":
                         res = sn_service.search_kb(**function_args)
+                    elif function_name == "create_jira_issue":
+                        res = j_service.create_issue(**function_args)
+                    elif function_name == "search_jira_issues":
+                        res = j_service.search_issues(**function_args)
                     else:
                         res = {"error": "Invalid tool call"}
                     
@@ -280,9 +329,8 @@ class RagService:
             print(f"OpenAI Completion Error: {e}")
             answer = f"I'm sorry, I'm having trouble connecting to my brain right now. Please try again."
 
-        # 4. Save Bot Response (Skip if temporary)
-        if not temporary:
-            history_service.save_message(session_id, "bot", answer, citations)
+        # 4. Save Bot Response
+        history_service.save_message(session_id, "bot", answer, citations, temporary=temporary)
         print(f"INFO: Generated Answer ({len(answer)} chars)")
         
         return ChatResponse(answer=answer, citations=citations, session_id=session_id)
