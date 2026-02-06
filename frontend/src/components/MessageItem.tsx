@@ -76,6 +76,9 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageI
                                 } else if (isServiceNow) {
                                     if (cite.includes('incident.do')) label = "ServiceNow: Incident";
                                     else if (cite.includes('kb_view')) label = "ServiceNow: KB Article";
+                                    else if (cite.includes('sc_request.do')) label = "ServiceNow: Request";
+                                    else if (cite.includes('servicecatalog_cat_item_view')) label = "ServiceNow: Catalog Item";
+                                    else if (cite.includes('sc_cat_item.do')) label = "ServiceNow: Catalog Item (Admin)";
                                     else label = "ServiceNow: Link";
                                 }
 

@@ -137,6 +137,88 @@ class RagService:
             {
                 "type": "function",
                 "function": {
+                    "name": "search_servicenow_catalog",
+                    "description": "Search for items in the ServiceNow Service Catalog (e.g., laptops, software, access).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {"type": "string", "description": "The search term for the catalog item."}
+                        },
+                        "required": ["query"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "order_servicenow_item",
+                    "description": "Order a specific item from the ServiceNow Service Catalog.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "item_sys_id": {"type": "string", "description": "The sys_id of the catalog item to order."},
+                            "variables": {"type": "object", "description": "Additional variables/options for the order (optional)."}
+                        },
+                        "required": ["item_sys_id"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_servicenow_catalogs",
+                    "description": "List all available Service Catalogs in ServiceNow.",
+                    "parameters": {"type": "object", "properties": {}}
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_servicenow_catalog_categories",
+                    "description": "List categories within a specific ServiceNow Service Catalog.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "catalog_sys_id": {"type": "string", "description": "The sys_id of the catalog (optional)."}
+                        }
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_servicenow_catalog",
+                    "description": "Create a new top-level Service Catalog (Admin operation).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "title": {"type": "string", "description": "The title of the new catalog."},
+                            "description": {"type": "string", "description": "A description of the catalog (optional)."}
+                        },
+                        "required": ["title"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_servicenow_catalog_item",
+                    "description": "Create a new catalog item in the ServiceNow Service Catalog (Admin operation).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "name": {"type": "string", "description": "The name of the new catalog item."},
+                            "short_description": {"type": "string", "description": "Brief description of the item."},
+                            "catalog_sys_id": {"type": "string", "description": "The sys_id of the catalog it belongs to (optional)."},
+                            "category_sys_id": {"type": "string", "description": "The sys_id of the category it belongs to (optional)."}
+                        },
+                        "required": ["name", "short_description"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
                     "name": "create_jira_issue",
                     "description": "Create a new issue/ticket in Jira.",
                     "parameters": {
@@ -274,8 +356,20 @@ class RagService:
                         res = sn_service.create_incident(**function_args)
                     elif function_name == "get_servicenow_incident_status":
                         res = sn_service.get_incident_status(**function_args)
+                    elif function_name == "get_servicenow_catalogs":
+                        res = sn_service.list_service_catalogs()
+                    elif function_name == "get_servicenow_catalog_categories":
+                        res = sn_service.list_categories(**function_args)
                     elif function_name == "search_servicenow_kb":
                         res = sn_service.search_kb(**function_args)
+                    elif function_name == "search_servicenow_catalog":
+                        res = sn_service.search_catalog_items(**function_args)
+                    elif function_name == "order_servicenow_item":
+                        res = sn_service.order_catalog_item(**function_args)
+                    elif function_name == "create_servicenow_catalog_item":
+                        res = sn_service.create_catalog_item(**function_args)
+                    elif function_name == "create_servicenow_catalog":
+                        res = sn_service.create_service_catalog(**function_args)
                     elif function_name == "create_jira_issue":
                         res = j_service.create_issue(**function_args)
                     elif function_name == "search_jira_issues":
@@ -292,6 +386,10 @@ class RagService:
                             for art in res["articles"]:
                                 if art.get("link") and art["link"] not in tool_citations:
                                     tool_citations.append(art["link"])
+                        if res.get("items"):
+                            for item in res["items"]:
+                                if item.get("link") and item["link"] not in tool_citations:
+                                    tool_citations.append(item["link"])
 
                     messages.append({
                         "tool_call_id": tool_call.id,
