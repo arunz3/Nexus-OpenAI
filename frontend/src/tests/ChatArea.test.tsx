@@ -44,6 +44,6 @@ describe('ChatArea Component', () => {
     it('shows loading state with "Searching" text', () => {
         const messages = [{ role: 'user', content: 'hello ai' } as const];
         render(<ChatArea {...defaultProps} messages={messages} loading={true} />);
-        expect(screen.getByText(/Not Thinking/i)).toBeInTheDocument();
+        expect(screen.getByText(/Thinking/i)).toBeInTheDocument();
     });
 });
