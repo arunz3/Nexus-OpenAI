@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Send, Plus, Mic, Paperclip, X, FileText, AppWindow } from 'lucide-react';
+import { Send, Plus, Mic, Paperclip, X, FileText, AppWindow, Activity } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface ChatInputProps {
@@ -25,7 +25,19 @@ export function ChatInput({
 }: ChatInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false); // Keep this
+    const [isMentioning, setIsMentioning] = useState(false); // Add this
+    const [cursorPosition, setCursorPosition] = useState(0);
+
+    // Tools available for mention
+    const tools = [
+        { id: 'servicenow', name: 'ServiceNow', icon: Activity, color: 'text-green-500' },
+        { id: 'jira', name: 'Jira', icon: FileText, color: 'text-blue-500' },
+        { id: 'sharepoint', name: 'SharePoint', icon: AppWindow, color: 'text-cyan-500' } // Using AppWindow as placeholder
+    ];
+
+    // Filter tools based on query after @
+    const [filteredTools, setFilteredTools] = useState(tools);
 
     // Auto-resize textarea
     useEffect(() => {
@@ -35,7 +47,69 @@ export function ChatInput({
         }
     }, [query]);
 
+    // Handle @ mentions
+    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const val = e.target.value;
+        const pos = e.target.selectionStart;
+        setQuery(val);
+        setCursorPosition(pos);
+
+        // Check if last char typed or recent block is @
+        const lastAt = val.lastIndexOf('@', pos);
+        if (lastAt !== -1 && lastAt < pos) {
+            const textAfterAt = val.substring(lastAt + 1, pos);
+            if (!textAfterAt.includes(' ')) {
+                setIsMenuOpen(true);
+                setIsMentioning(true);
+                setFilteredTools(
+                    tools.filter(t => t.name.toLowerCase().includes(textAfterAt.toLowerCase()))
+                );
+                return;
+            }
+        }
+        if (isMentioning) { // Only close if we were previously mentioning
+            setIsMenuOpen(false);
+            setIsMentioning(false);
+        }
+    };
+
+    const handleSelectTool = (toolName: string) => {
+        const lastAt = query.lastIndexOf('@', cursorPosition);
+        if (lastAt !== -1) {
+            const before = query.substring(0, lastAt);
+            const after = query.substring(cursorPosition);
+            setQuery(`${before}@${toolName} ${after}`);
+            setIsMenuOpen(false);
+            setIsMentioning(false);
+            if (textareaRef.current) {
+                textareaRef.current.focus();
+            }
+        }
+    };
+
+    const toggleMenu = () => {
+        if (isMenuOpen) {
+            setIsMenuOpen(false);
+            setIsMentioning(false); // Reset mentioning state when closing via plus button
+        } else {
+            setIsMenuOpen(true);
+            setIsMentioning(false); // Ensure not in mentioning mode when opening via plus button
+            setFilteredTools(tools); // Show all tools when opening via plus button
+        }
+    };
+
     const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (isMenuOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter')) {
+            // Basic keyboard nav could go here, for now just allow clicking
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (filteredTools.length > 0) {
+                    handleSelectTool(filteredTools[0].name);
+                }
+            }
+            return;
+        }
+
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             handleSend();
@@ -61,7 +135,53 @@ export function ChatInput({
     }, [selectedFile]);
 
     return (
-        <div className="w-full max-w-2xl mx-auto px-4">
+        <div className="w-full max-w-2xl mx-auto px-4 relative">
+            {isMenuOpen && (
+                <div className="absolute bottom-full mb-2 left-4 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-2 z-50">
+                    {/* Tools Section */}
+                    {filteredTools.length > 0 && (
+                        <>
+                            <div className="text-[10px] font-bold uppercase tracking-widest p-2 text-[var(--text-secondary)] bg-[var(--hover-bg)]">Select Tool</div>
+                            {filteredTools.map((tool, idx) => (
+                                <button
+                                    key={tool.id}
+                                    onClick={() => handleSelectTool(tool.name)}
+                                    className={cn(
+                                        "w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-[var(--hover-bg)] transition-colors",
+                                        idx === 0 && isMentioning && "bg-[var(--hover-bg)]" // Highlight first if mentioning
+                                    )}
+                                >
+                                    <tool.icon className={cn("w-3.5 h-3.5", tool.color)} />
+                                    <span className="text-[var(--text-color)] font-medium">{tool.name}</span>
+                                </button>
+                            ))}
+                        </>
+                    )}
+
+                    {/* Integrations Section - Only show if NOT mentioning (typing @) */}
+                    {!isMentioning && (
+                        <>
+                            {filteredTools.length > 0 && <div className="h-px bg-[var(--border-color)] my-1" />}
+                            <div className="text-[10px] font-bold uppercase tracking-widest p-2 text-[var(--text-secondary)] bg-[var(--hover-bg)]">Integrations</div>
+                            <button className="w-full text-left px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] flex items-center gap-2 transition-colors">
+                                <span className="w-3.5 h-3.5 flex items-center justify-center text-xs">🔗</span>
+                                Connect URL
+                            </button>
+                            <button
+                                onClick={() => {
+                                    onConnectSN();
+                                    setIsMenuOpen(false);
+                                }}
+                                className="w-full text-left px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] flex items-center gap-2 transition-colors"
+                            >
+                                <AppWindow className="w-3.5 h-3.5" />
+                                Add Apps / Tools
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
+
             <div className="bg-[var(--input-bg)] border border-[var(--border-color)] rounded-[24px] p-2.5 shadow-xl relative transition-all ring-1 ring-[var(--ring-color)]">
 
                 {/* Selected File Preview */}
@@ -81,7 +201,7 @@ export function ChatInput({
                 <textarea
                     ref={textareaRef}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={handleInput}
                     onKeyDown={handleKeyDown}
                     placeholder="Ask Powerede anything..."
                     className="w-full bg-transparent text-[var(--text-color)] placeholder:text-[var(--text-secondary)] text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
@@ -106,7 +226,7 @@ export function ChatInput({
                         </button>
                         <div className="relative">
                             <button
-                                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                                onClick={toggleMenu}
                                 className={cn(
                                     "p-2 rounded-full transition-all opacity-60 hover:opacity-100",
                                     isMenuOpen ? "bg-[var(--hover-bg)] text-[var(--text-color)]" : "text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)]"
@@ -114,31 +234,6 @@ export function ChatInput({
                             >
                                 <Plus className={cn("w-4 h-4 transition-transform", isMenuOpen && "rotate-45")} />
                             </button>
-
-                            {/* Connector Menu */}
-                            {isMenuOpen && (
-                                <div className="absolute bottom-full left-0 mb-2 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50 animate-in slide-in-from-bottom-2 fade-in-0">
-                                    <div className="p-1">
-                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
-                                            <span className="w-4 h-4 flex items-center justify-center">🔗</span>
-                                            Connect URL
-                                        </button>
-                                        <button
-                                            onClick={() => {
-                                                onConnectSN();
-                                                setIsMenuOpen(false);
-                                            }}
-                                            className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors"
-                                        >
-                                            <AppWindow className="w-4 h-4" />
-                                            Add Apps / Tools
-                                        </button>
-                                    </div>
-                                    <div className="bg-[var(--hover-bg)] px-3 py-1.5 border-t border-[var(--border-color)]">
-                                        <p className="text-[9px] text-[var(--text-secondary)] font-bold uppercase tracking-wider text-center">Integrations</p>
-                                    </div>
-                                </div>
-                            )}
                         </div>
                     </div>
 
