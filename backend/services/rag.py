@@ -219,6 +219,20 @@ class RagService:
             {
                 "type": "function",
                 "function": {
+                    "name": "get_servicenow_item_options",
+                    "description": "Get the available variables, questions, and options for a specific ServiceNow Service Catalog item. Use this before ordering an item to know what fields are required.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "item_sys_id": {"type": "string", "description": "The sys_id of the catalog item."}
+                        },
+                        "required": ["item_sys_id"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
                     "name": "create_jira_issue",
                     "description": "Create a new issue/ticket in Jira.",
                     "parameters": {
@@ -366,6 +380,8 @@ class RagService:
                         res = sn_service.search_catalog_items(**function_args)
                     elif function_name == "order_servicenow_item":
                         res = sn_service.order_catalog_item(**function_args)
+                    elif function_name == "get_servicenow_item_options":
+                        res = sn_service.get_catalog_item_variables(**function_args)
                     elif function_name == "create_servicenow_catalog_item":
                         res = sn_service.create_catalog_item(**function_args)
                     elif function_name == "create_servicenow_catalog":
