@@ -11,6 +11,12 @@ export interface SNAuth {
     password: string;
 }
 
+export interface JiraAuth {
+    instance: string;
+    username: string;
+    api_token: string;
+}
+
 export interface SessionSummary {
     id: string;
     title: string;
@@ -48,13 +54,23 @@ export const clearAllHistory = async () => {
     await api.delete('/history');
 };
 
-export const chat = async (query: string, sessionId?: string, model: string = "gpt-4", temporary: boolean = false, snAuth?: SNAuth) => {
+export const chat = async (
+    query: string,
+    sessionId?: string,
+    model: string = "gpt-4",
+    temporary: boolean = false,
+    snAuth?: SNAuth,
+    jiraAuth?: JiraAuth,
+    language: string = "en"
+) => {
     const response = await api.post<ChatResponse>('/chat', {
         query,
         session_id: sessionId,
         model,
         temporary,
-        sn_auth: snAuth
+        sn_auth: snAuth,
+        jira_auth: jiraAuth,
+        language
     });
     return response.data;
 };

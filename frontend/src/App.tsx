@@ -2,23 +2,29 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
-import { SettingsModal } from './components/SettingsModal'; // New Import
+import { SettingsModal } from './components/SettingsModal';
 import { ServiceNowConnectModal } from './components/ServiceNowConnectModal';
-import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory, type SNAuth } from './api';
+import { JiraConnectModal } from './components/JiraConnectModal';
+import { ToolsModal } from './components/ToolsModal';
+import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory, type SNAuth, type JiraAuth } from './api';
+import { LanguageProvider, useLanguage } from './lib/LanguageContext';
+import { ToastProvider } from './components/ui/Toast';
 
-function App() {
+interface MainLayoutProps {
+  theme: 'dark' | 'light' | 'system';
+  setTheme: (t: 'dark' | 'light' | 'system') => void;
+}
+
+function MainLayout({ theme, setTheme }: MainLayoutProps) {
   const queryClient = useQueryClient();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
 
   const [query, setQuery] = useState('');
-  const [isTemporary, setIsTemporary] = useState(false); // New Temporary Chat State
+  const [isTemporary, setIsTemporary] = useState(false);
 
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [siteUrls, setSiteUrls] = useState<string[]>(['https://powerede.sharepoint.com/sites/AI-SharePoint_POC/SitePages/Home(1).aspx']);
-  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
-    return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'dark';
-  });
 
   // ServiceNow Auth State
   const [snAuth, setSnAuth] = useState<SNAuth | null>(() => {
@@ -26,6 +32,26 @@ function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [isSNModalOpen, setIsSNModalOpen] = useState(false);
+
+  // Jira Auth State
+  const [jiraAuth, setJiraAuth] = useState<JiraAuth | null>(() => {
+    const saved = localStorage.getItem('jira_auth');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [isJiraModalOpen, setIsJiraModalOpen] = useState(false);
+
+  // Tools Modal
+  const [isToolsModalOpen, setIsToolsModalOpen] = useState(false);
+
+  const handleDisconnectSN = () => {
+    setSnAuth(null);
+    localStorage.removeItem('sn_auth');
+  };
+
+  const handleDisconnectJira = () => {
+    setJiraAuth(null);
+    localStorage.removeItem('jira_auth');
+  };
 
   // Theme Effect
   useEffect(() => {
@@ -41,62 +67,52 @@ function App() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-
   // Responsive Sidebar State
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 768);
 
-  // Resize listener for sidebar
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 768) {
         setIsSidebarOpen(true);
-      } else {
-        // Only close if it was open via large screen
-        // But usually on mobile we want it closed by default
       }
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Pending state for immediate UI feedback
   const [pendingUserMsg, setPendingUserMsg] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<File | null>(null); // New file state
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
 
-  // 1. Fetch History
   const { data: sessions = [] } = useQuery({
     queryKey: ['history'],
     queryFn: getHistory
   });
 
-  // 2. Fetch Current Session Messages
   const { data: messages = [], isLoading: isLoadingMessages } = useQuery({
     queryKey: ['session', currentSessionId],
     queryFn: () => getSession(currentSessionId!),
     enabled: !!currentSessionId,
   });
 
-  // 3. Mutation: Send Message
+  const { language } = useLanguage();
+
   const chatMutation = useMutation({
     mutationFn: async ({ userQuery, file }: { userQuery: string; file: File | null }) => {
-      // Optimistic update logic handles UI, this just sends request
       if (file) {
-        // Dynamic import of chatWithFile to avoid circular deps or just import it at top
+        // Use dynamic import for chatWithFile if needed or just use consistent import
         const { chatWithFile } = await import('./api');
         return await chatWithFile(userQuery, file, currentSessionId || undefined, 'o4-mini');
       }
-      return await chat(userQuery, currentSessionId || undefined, 'o4-mini', isTemporary, snAuth || undefined);
+      return await chat(userQuery, currentSessionId || undefined, 'o4-mini', isTemporary, snAuth || undefined, jiraAuth || undefined, language);
     },
     onSuccess: (data) => {
-      // If new session, set ID
       if (!currentSessionId) {
         setCurrentSessionId(data.session_id);
       }
-      // Invalidate queries to refresh history and messages
       queryClient.invalidateQueries({ queryKey: ['history'] });
       queryClient.invalidateQueries({ queryKey: ['session', data.session_id] });
       setPendingUserMsg(null);
-      setPendingFile(null); // Clear file on success
+      setPendingFile(null);
     },
     onError: () => {
       setPendingUserMsg(null);
@@ -105,7 +121,6 @@ function App() {
     }
   });
 
-  // 4. Mutation: Delete Session
   const deleteMutation = useMutation({
     mutationFn: deleteSession,
     onSuccess: () => {
@@ -114,7 +129,6 @@ function App() {
     }
   });
 
-  // 5. Mutation: Indexing
   const indexMutation = useMutation({
     mutationFn: triggerIndex,
     onSuccess: () => alert("Indexing started successfully!"),
@@ -153,8 +167,6 @@ function App() {
     const fileToSend = pendingFile;
 
     setQuery('');
-    // Optimistic feedback: show query. IF checking file, maybe show [File] prefix?
-    // For now simple text preview.
     setPendingUserMsg(fileToSend ? `[Attached: ${fileToSend.name}] ${userQ}` : userQ);
 
     chatMutation.mutate({ userQuery: userQ, file: fileToSend });
@@ -162,17 +174,12 @@ function App() {
 
   const handleIndexSave = (urls: string[]) => {
     setSiteUrls(urls);
-    // Find newly added URL to trigger sync
     const added = urls.find(u => !siteUrls.includes(u));
     if (added && confirm(`Start indexing for newly added site: ${added}?`)) {
       indexMutation.mutate(added);
     }
   };
 
-  // Combine real messages with potential optimistic or loading states
-  // Actually chatMutation.data could contain the latest answer, but best to rely on invalidate/refetch
-
-  // Handling "Loading" state for the bot response specifically
   const isBotThinking = chatMutation.isPending;
 
   const handleExport = () => {
@@ -189,7 +196,6 @@ function App() {
   };
 
   const handleRegenerate = () => {
-    // Find last user message to resend
     const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
     if (lastUserMsg) {
       setPendingUserMsg(lastUserMsg.content);
@@ -229,14 +235,13 @@ function App() {
         onSend={handleSend}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={toggleSidebar}
-        siteCount={siteUrls.length}
         onFileUpload={setPendingFile}
         selectedFile={pendingFile}
         isTemporary={isTemporary}
         onToggleTemporary={() => setIsTemporary(!isTemporary)}
         onExport={handleExport}
         onRegenerate={handleRegenerate}
-        onConnectSN={() => setIsSNModalOpen(true)}
+        onConnectSN={() => setIsToolsModalOpen(true)}
       />
 
       <SettingsModal
@@ -256,11 +261,48 @@ function App() {
           setSnAuth(auth);
           localStorage.setItem('sn_auth', JSON.stringify(auth));
         }}
+        onDisconnect={handleDisconnectSN}
         currentAuth={snAuth}
         isLight={theme === 'light'}
+      />
+
+      <JiraConnectModal
+        isOpen={isJiraModalOpen}
+        onClose={() => setIsJiraModalOpen(false)}
+        onConnect={(auth) => {
+          setJiraAuth(auth);
+          localStorage.setItem('jira_auth', JSON.stringify(auth));
+        }}
+        onDisconnect={handleDisconnectJira}
+        currentAuth={jiraAuth}
+        isLight={theme === 'light'}
+      />
+
+      <ToolsModal
+        isOpen={isToolsModalOpen}
+        onClose={() => setIsToolsModalOpen(false)}
+        isLight={theme === 'light'}
+        snConnected={!!snAuth}
+        jiraConnected={!!jiraAuth}
+        onConnectSN={() => setIsSNModalOpen(true)}
+        onConnectJira={() => setIsJiraModalOpen(true)}
+        onDisconnectSN={handleDisconnectSN}
+        onDisconnectJira={handleDisconnectJira}
       />
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
+    return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'dark';
+  });
+
+  return (
+    <LanguageProvider>
+      <ToastProvider isLight={theme === 'light'}>
+        <MainLayout theme={theme} setTheme={setTheme} />
+      </ToastProvider>
+    </LanguageProvider>
+  );
+}
