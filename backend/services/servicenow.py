@@ -102,18 +102,75 @@ class ServiceNowService:
             results = response.json().get("result", [])
             
             articles = []
-            for res in results:
+            for r in results:
                 articles.append({
-                    "number": res.get("number"),
-                    "short_description": res.get("short_description"),
-                    "text": res.get("text"), # This can be HTML
-                    "link": f"{self.instance}/kb_view.do?sysparm_article={res.get('number')}"
+                    "number": r.get("number"),
+                    "short_description": r.get("short_description"),
+                    "text": r.get("text", "")[:200] + "...",
+                    "link": f"{self.instance}/nav_to.do?uri=kb_view.do?sys_kb_id={r.get('sys_id')}"
                 })
             
             return {"success": True, "articles": articles}
         except Exception as e:
-            print(f"ServiceNow KB Search Error: {e}")
+            print(f"ServiceNow Search KB Error: {e}")
             return {"success": False, "error": str(e)}
+
+    def get_catalog_item_variables(self, catalog_item_id: str):
+        """
+        Get the variables/options for a specific catalog item.
+        Using table: item_option_new
+        """
+        # Query 1: Get fields (sys_id, name, question_text, type)
+        url = self._get_api_url(f"now/table/item_option_new?sysparm_query=cat_item={catalog_item_id}&sysparm_fields=sys_id,name,question_text,type&sysparm_limit=200")
+        
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            variables = response.json().get("result", [])
+            
+            # Enrich variables with choices if they are choice type (Type 5 usually, but checking all just in case or simple heuristic)
+            # Actually, standard logic is to check type. Type 5=Select Box, 3=Multiple Choice, etc.
+            # For simplicity, we can fetch choice options for all returned variables.
+            
+            final_vars = []
+            for var in variables:
+                var_data = {
+                    "sys_id": var.get("sys_id"),
+                    "name": var.get("name"), # internal name
+                    "label": var.get("question_text"), # UI label
+                    "type": var.get("type"),
+                    "choices": []
+                }
+                
+                # Fetch choices for this variable
+                choices = self.get_variable_choices(var.get("sys_id"))
+                if choices:
+                    var_data["choices"] = choices
+                    
+                final_vars.append(var_data)
+                
+            return {"success": True, "variables": final_vars}
+        except Exception as e:
+            print(f"ServiceNow Get Variables Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def get_variable_choices(self, variable_id: str):
+        """
+        Get choice values for a specific question/variable.
+        Using table: question_choice
+        """
+        url = self._get_api_url(f"now/table/question_choice?sysparm_query=question={variable_id}&sysparm_fields=value,text,label&sysparm_limit=100")
+        
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            if response.status_code != 200:
+                return []
+            
+            results = response.json().get("result", [])
+            return [{"label": r.get("label") or r.get("text"), "value": r.get("value")} for r in results]
+        except Exception:
+            return []
+
 
     # --- Service Catalog Support ---
 
