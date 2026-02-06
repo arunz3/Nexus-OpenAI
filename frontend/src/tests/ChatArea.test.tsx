@@ -23,9 +23,9 @@ describe('ChatArea Component', () => {
         expect(screen.getByPlaceholderText(/Ask Powerede anything/i)).toBeInTheDocument();
     });
 
-    it('shows "Incognito Mode" status when isTemporary is true', () => {
+    it('shows "Temp Chat" status when isTemporary is true', () => {
         render(<ChatArea {...defaultProps} isTemporary={true} />);
-        expect(screen.getByText(/Incognito Mode/i)).toBeInTheDocument();
+        expect(screen.getByText(/Temp Chat/i)).toBeInTheDocument();
     });
 
     it('calls onToggleTemporary when ghost button is clicked', () => {
