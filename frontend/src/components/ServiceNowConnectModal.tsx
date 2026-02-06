@@ -7,6 +7,7 @@ interface ServiceNowConnectModalProps {
     isOpen: boolean;
     onClose: () => void;
     onConnect: (auth: SNAuth) => void;
+    onDisconnect: () => void;
     currentAuth: SNAuth | null;
     isLight: boolean;
 }
@@ -15,6 +16,7 @@ export function ServiceNowConnectModal({
     isOpen,
     onClose,
     onConnect,
+    onDisconnect,
     currentAuth,
     isLight
 }: ServiceNowConnectModalProps) {
@@ -186,6 +188,22 @@ export function ServiceNowConnectModal({
                 </div>
 
                 <div className="p-8 pt-0 flex gap-4">
+                    {currentAuth && (
+                        <button
+                            onClick={() => {
+                                if (window.confirm("Disconnect ServiceNow?")) {
+                                    onDisconnect();
+                                    onClose();
+                                }
+                            }}
+                            className={cn(
+                                "py-4 px-6 rounded-2xl text-xs font-black uppercase tracking-widest transition-all active:scale-[0.98] text-red-500",
+                                isLight ? "bg-red-50 hover:bg-red-100" : "bg-red-900/10 hover:bg-red-900/20"
+                            )}
+                        >
+                            Disconnect
+                        </button>
+                    )}
                     <button
                         onClick={onClose}
                         className={cn(

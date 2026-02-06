@@ -1,6 +1,7 @@
 import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
+import { useLanguage, LANGUAGES, type Language } from '../lib/LanguageContext';
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -29,6 +30,8 @@ export function SettingsModal({
     const [userName, setUserName] = useState('Arun');
     const [showKnowledge, setShowKnowledge] = useState(false);
 
+    const { language, setLanguage, t } = useLanguage();
+
     const isLight = theme === 'light';
 
     useEffect(() => {
@@ -38,13 +41,10 @@ export function SettingsModal({
     if (!isOpen) return null;
 
     const tabs = [
-        { id: 'general', label: 'General', icon: Settings },
-        { id: 'notifications', label: 'Notifications', icon: Bell },
-        { id: 'personalization', label: 'Personalization', icon: Clock },
-        { id: 'apps', label: 'Apps', icon: Layout },
-        { id: 'schedules', label: 'Schedules', icon: Clock },
-        { id: 'data-controls', label: 'Data controls', icon: Database },
-        { id: 'security', label: 'Security', icon: Lock },
+        { id: 'general', label: t('general'), icon: Settings },
+        { id: 'apps', label: t('apps'), icon: Layout },
+        { id: 'data-controls', label: 'Data controls', icon: Database }, // Keeping data controls English for now or add to dict
+        { id: 'security', label: t('security') || 'Security', icon: Lock }, // Add security if missing
         { id: 'account', label: 'Account', icon: User },
     ];
 
@@ -61,7 +61,7 @@ export function SettingsModal({
                     isLight ? "bg-[#F9F9F9] border-black/10" : "bg-[#171717] border-white/10"
                 )}>
                     <div className="flex items-center justify-between mb-4 md:hidden">
-                        <span className={cn("text-sm font-bold", isLight ? "text-black" : "text-white")}>Settings</span>
+                        <span className={cn("text-sm font-bold", isLight ? "text-black" : "text-white")}>{t('settings')}</span>
                         <button onClick={onClose} className={isLight ? "text-black/50 hover:text-black" : "opacity-50 hover:opacity-100"}>
                             <X className="w-4 h-4" />
                         </button>
@@ -99,11 +99,11 @@ export function SettingsModal({
                         {/* General Tab */}
                         {activeTab === 'general' && (
                             <div className="space-y-6 animate-in fade-in duration-300">
-                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>General</h2>
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>{t('general')}</h2>
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>Theme</div>
+                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>{t('theme')}</div>
                                             <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Choose between light and dark mode.</div>
                                         </div>
                                         <select
@@ -114,17 +114,28 @@ export function SettingsModal({
                                                 isLight ? "bg-white border-black/10 text-black" : "bg-[#212121] border-white/10 text-white"
                                             )}
                                         >
-                                            <option value="light">Light</option>
-                                            <option value="dark">Dark</option>
-                                            <option value="system">System</option>
+                                            <option value="light">{t('light')}</option>
+                                            <option value="dark">{t('dark')}</option>
+                                            <option value="system">{t('system')}</option>
                                         </select>
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>Language</div>
+                                            <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>{t('language')}</div>
                                             <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Interface language selection.</div>
                                         </div>
-                                        <button className={cn("text-[13px] flex items-center gap-1 hover:opacity-70 transition-opacity", isLight ? "text-black/80" : "text-white/80")}>Auto-detect <ChevronRight className="w-3 h-3" /></button>
+                                        <select
+                                            value={language}
+                                            onChange={(e) => setLanguage(e.target.value as Language)}
+                                            className={cn(
+                                                "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-colors",
+                                                isLight ? "bg-white border-black/10 text-black" : "bg-[#212121] border-white/10 text-white"
+                                            )}
+                                        >
+                                            {Object.entries(LANGUAGES).map(([code, name]) => (
+                                                <option key={code} value={code}>{name}</option>
+                                            ))}
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -133,7 +144,7 @@ export function SettingsModal({
                         {/* Apps Tab */}
                         {activeTab === 'apps' && (
                             <div className="space-y-6 animate-in fade-in duration-300">
-                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Apps</h2>
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>{t('apps')}</h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {[
                                         { name: 'ServiceNow', icon: Activity, color: isLight ? 'bg-green-100/50' : 'bg-green-600/20', logo: '/servicenow_logo.png' },
