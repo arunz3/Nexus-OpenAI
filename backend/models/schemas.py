@@ -7,12 +7,19 @@ class SNAuth(BaseModel):
     username: str
     password: str
 
+class JiraAuth(BaseModel):
+    instance: str
+    username: str
+    api_token: str
+
 class ChatRequest(BaseModel):
     query: str
     session_id: Optional[str] = None
     model: str = "o4-mini"
     temporary: bool = False
     sn_auth: Optional[SNAuth] = None
+    jira_auth: Optional[JiraAuth] = None
+    language: str = "en"
 
 class Message(BaseModel):
     role: str

@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     SN_INSTANCE: str = ""
     SN_USERNAME: str = ""
     SN_PASSWORD: str = ""
+
+    # Jira Config
+    JIRA_INSTANCE: str = ""
+    JIRA_USERNAME: str = ""
+    JIRA_API_TOKEN: str = ""
     
     # Logic Settings
     MAX_HISTORY: int = 20
