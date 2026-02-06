@@ -115,4 +115,146 @@ class ServiceNowService:
             print(f"ServiceNow KB Search Error: {e}")
             return {"success": False, "error": str(e)}
 
+    # --- Service Catalog Support ---
+
+    def list_service_catalogs(self):
+        """Get list of available service catalogs."""
+        url = self._get_api_url("sn_sc/servicecatalog/catalogs")
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"ServiceNow List Catalogs Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def list_categories(self, catalog_sys_id: str = None):
+        """Get categories for a specific catalog."""
+        params = f"?sysparm_catalog={catalog_sys_id}" if catalog_sys_id else ""
+        url = self._get_api_url(f"sn_sc/servicecatalog/categories{params}")
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"ServiceNow List Categories Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def search_catalog_items(self, query: str = None, category_sys_id: str = None):
+        """Search or list catalog items."""
+        query_params = []
+        if query:
+            query_params.append(f"sysparm_text={query}")
+        if category_sys_id:
+            query_params.append(f"sysparm_category={category_sys_id}")
+        
+        params = "?" + "&".join(query_params) if query_params else ""
+        url = self._get_api_url(f"sn_sc/servicecatalog/items{params}")
+        
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            results = response.json().get("result", [])
+            
+            items = []
+            for res in results:
+                items.append({
+                    "name": res.get("name"),
+                    "short_description": res.get("short_description"),
+                    "sys_id": res.get("sys_id"),
+                    "link": f"{self.instance}/nav_to.do?uri=com.glideapp.servicecatalog_cat_item_view.do?sysparm_id={res.get('sys_id')}"
+                })
+            
+            return {"success": True, "items": items}
+        except Exception as e:
+            print(f"ServiceNow Search Catalog Items Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def order_catalog_item(self, item_sys_id: str, variables: dict = None):
+        """Order a specific catalog item."""
+        url = self._get_api_url(f"sn_sc/servicecatalog/items/{item_sys_id}/order_now")
+        payload = {
+            "sysparm_quantity": "1"
+        }
+        if variables:
+            payload["variables"] = variables
+            
+        try:
+            response = requests.post(url, auth=self.auth, headers=self.headers, json=payload, timeout=10)
+            response.raise_for_status()
+            data = response.json().get("result", {})
+            return {
+                "success": True,
+                "request_number": data.get("request_number"),
+                "request_id": data.get("request_id"),
+                "message": f"Order {data.get('request_number')} submitted successfully.",
+                "link": f"{self.instance}/nav_to.do?uri=sc_request.do?sys_id={data.get('request_id')}"
+            }
+        except Exception as e:
+            print(f"ServiceNow Order Item Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def get_catalog_item_details(self, item_sys_id: str):
+        """Get details and variables for a catalog item."""
+        url = self._get_api_url(f"sn_sc/servicecatalog/items/{item_sys_id}")
+        try:
+            response = requests.get(url, auth=self.auth, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"ServiceNow Item Details Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def create_catalog_item(self, name: str, short_description: str, category_sys_id: str = None, catalog_sys_id: str = None):
+        """
+        Create a new catalog item (using Table API). 
+        Note: This is more of an admin operation.
+        """
+        url = self._get_api_url("now/table/sc_cat_item")
+        payload = {
+            "name": name,
+            "short_description": short_description,
+        }
+        if category_sys_id:
+            payload["category"] = category_sys_id
+        if catalog_sys_id:
+            payload["sc_catalogs"] = catalog_sys_id
+            
+        try:
+            response = requests.post(url, auth=self.auth, headers=self.headers, json=payload, timeout=10)
+            response.raise_for_status()
+            data = response.json().get("result", {})
+            return {
+                "success": True,
+                "name": data.get("name"),
+                "sys_id": data.get("sys_id"),
+                "message": f"Catalog item '{name}' created successfully.",
+                "link": f"{self.instance}/nav_to.do?uri=sc_cat_item.do?sys_id={data.get('sys_id')}"
+            }
+        except Exception as e:
+            print(f"ServiceNow Create Catalog Item Error: {e}")
+            return {"success": False, "error": str(e)}
+
+    def create_service_catalog(self, title: str, description: str = ""):
+        """Create a new top-level service catalog."""
+        url = self._get_api_url("now/table/sc_catalog")
+        payload = {
+            "title": title,
+            "description": description
+        }
+        try:
+            response = requests.post(url, auth=self.auth, headers=self.headers, json=payload, timeout=10)
+            response.raise_for_status()
+            data = response.json().get("result", {})
+            return {
+                "success": True,
+                "title": data.get("title"),
+                "sys_id": data.get("sys_id"),
+                "message": f"Service Catalog '{title}' created successfully.",
+                "link": f"{self.instance}/nav_to.do?uri=sc_catalog.do?sys_id={data.get('sys_id')}"
+            }
+        except Exception as e:
+            print(f"ServiceNow Create Catalog Error: {e}")
+            return {"success": False, "error": str(e)}
+
 servicenow_service = ServiceNowService()
