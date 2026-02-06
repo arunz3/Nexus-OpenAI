@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { SessionSummary } from '../api';
+import { useLanguage } from '../lib/LanguageContext';
 
 interface SidebarProps {
     sessions: SessionSummary[];
@@ -35,6 +36,7 @@ export function Sidebar({
 }: SidebarProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+    const { t } = useLanguage();
 
     const filteredSessions = sessions.filter(session =>
         session.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -79,7 +81,7 @@ export function Sidebar({
                             alt="Powerede"
                             className="h-8 w-auto object-contain"
                         />
-                        <span className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase ml-0.5 opacity-60">GenAI Assistant</span>
+                        <span className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase ml-0.5 opacity-60">{t('genai_assistant')}</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <button
@@ -105,7 +107,7 @@ export function Sidebar({
                         className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--text-color)] bg-[var(--input-bg)] hover:bg-[var(--hover-bg)] rounded-xl transition-all group border border-[var(--border-color)] shadow-sm"
                     >
                         <Plus className="w-4 h-4 text-[#29BDAB]" />
-                        <span className="font-bold">New Chat</span>
+                        <span className="font-bold">{t('new_chat')}</span>
                     </button>
 
                     {/* Search Input */}
@@ -113,7 +115,7 @@ export function Sidebar({
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[var(--text-color)] transition-colors" />
                         <input
                             type="text"
-                            placeholder="Search history..."
+                            placeholder={t('search_history')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full bg-transparent border border-[var(--border-color)] focus:border-[#29BDAB]/50 rounded-xl py-2 pl-9 pr-3 text-xs outline-none text-[var(--text-color)] placeholder:text-[var(--text-secondary)] transition-all"
@@ -126,7 +128,7 @@ export function Sidebar({
                     {/* Filtered Chats List */}
                     <div className="pt-2">
                         <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] mb-3 opacity-50 flex items-center justify-between">
-                            <span>Recent History</span>
+                            <span>{t('history')}</span>
                             <div className="flex items-center gap-2">
                                 {searchTerm && <span className="text-[8px] bg-[#29BDAB]/10 text-[#29BDAB] px-1.5 py-0.5 rounded-full">{filteredSessions.length}</span>}
                                 {sessions.length > 0 && (
@@ -134,7 +136,7 @@ export function Sidebar({
                                         onClick={onClearHistory}
                                         className="text-[8px] bg-red-500/10 text-red-500 hover:bg-red-500/20 px-1.5 py-0.5 rounded-full transition-colors font-bold uppercase tracking-tighter"
                                     >
-                                        Clear All
+                                        {t('clear_all')}
                                     </button>
                                 )}
                             </div>
@@ -185,7 +187,7 @@ export function Sidebar({
                                 ))
                             ) : (
                                 <div className="px-3 py-10 text-center">
-                                    <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-widest opacity-40">No matches found</div>
+                                    <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-widest opacity-40">{t('no_matches')}</div>
                                 </div>
                             )}
                         </div>
@@ -202,8 +204,8 @@ export function Sidebar({
                             U
                         </div>
                         <div className="flex-1 text-left">
-                            <div className="text-sm font-bold text-[var(--text-color)]">YOU</div>
-                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">End User</div>
+                            <div className="text-sm font-bold text-[var(--text-color)]">{t('you')}</div>
+                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">{t('end_user')}</div>
                         </div>
                         <Settings className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--text-color)] group-hover:rotate-90 transition-all duration-300" />
                     </button>

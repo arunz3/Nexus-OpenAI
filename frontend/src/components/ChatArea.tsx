@@ -112,7 +112,7 @@ export function ChatArea({
 
                 <div className="flex items-center gap-2 text-[var(--text-color)] text-xs font-bold py-2.5 px-4 bg-[var(--sidebar-bg)] border border-[var(--border-color)] rounded-2xl shadow-sm">
                     <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${isTemporary ? 'bg-zinc-500' : 'bg-[#29BDAB]'}`} />
-                    <span className="uppercase tracking-widest">{isTemporary ? 'Incognito Mode' : 'Powerede GenAI'}</span>
+                    <span className="uppercase tracking-widest">{isTemporary ? 'Temp Chat' : 'Powerede GenAI'}</span>
                 </div>
             </div>
 

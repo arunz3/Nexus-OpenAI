@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Send, Plus, Mic, Paperclip, X, FileText } from 'lucide-react';
+import { Send, Plus, Mic, Paperclip, X, FileText, AppWindow } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface ChatInputProps {
@@ -130,16 +130,8 @@ export function ChatInput({
                                             }}
                                             className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors"
                                         >
-                                            <div className="w-4 h-4 rounded shadow-sm overflow-hidden shrink-0">
-                                                <img src="/servicenow_logo.png" alt="ServiceNow" className="w-full h-full object-contain" />
-                                            </div>
-                                            ServiceNow
-                                        </button>
-                                        <button className="w-full text-left px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)] rounded-lg flex items-center gap-2 transition-colors">
-                                            <div className="w-4 h-4 rounded shadow-sm overflow-hidden shrink-0">
-                                                <img src="/jira.png" alt="Jira" className="w-full h-full object-contain" />
-                                            </div>
-                                            Jira Issue
+                                            <AppWindow className="w-4 h-4" />
+                                            Add Apps / Tools
                                         </button>
                                     </div>
                                     <div className="bg-[var(--hover-bg)] px-3 py-1.5 border-t border-[var(--border-color)]">
