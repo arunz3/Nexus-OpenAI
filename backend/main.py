@@ -49,7 +49,9 @@ def start_background_tasks():
 origins = [
     "http://localhost:5173",
     "http://localhost:5174",
+    "http://localhost:5175",
     "http://localhost:3000",
+    "https://indicators-dash-jewel-shipment.trycloudflare.com"
 ]
 
 app.add_middleware(
