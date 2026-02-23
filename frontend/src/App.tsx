@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useIsAuthenticated, useMsal } from "@azure/msal-react";
+import { InteractionStatus } from "@azure/msal-browser";
+import { LoginPage } from './components/LoginPage';
 import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
 import { SettingsModal } from './components/SettingsModal';
@@ -16,6 +19,7 @@ interface MainLayoutProps {
 }
 
 function MainLayout({ theme, setTheme }: MainLayoutProps) {
+
   const queryClient = useQueryClient();
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
 
@@ -205,6 +209,22 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
+  const { inProgress } = useMsal();
+  const isAuthenticated = useIsAuthenticated();
+
+  // If MSAL is still initializing, don't show the login page yet to prevent flickering
+  if (inProgress !== InteractionStatus.None) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-[var(--bg-color)] text-[var(--text-color)]">
+        <div className="animate-pulse font-medium text-sm tracking-widest uppercase opacity-40">Verifying session...</div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage theme={theme} />;
+  }
+
   return (
     <div className="flex h-screen bg-[var(--bg-color)] text-[var(--text-color)] font-sans overflow-hidden transition-colors duration-300 relative">
       <Sidebar
@@ -224,6 +244,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onIndexClick={() => setIsSettingsOpen(true)}
         isOpen={isSidebarOpen}
         onToggle={toggleSidebar}
+        isLight={theme === 'light'}
       />
 
       <ChatArea
@@ -242,6 +263,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onExport={handleExport}
         onRegenerate={handleRegenerate}
         onConnectSN={() => setIsToolsModalOpen(true)}
+        isLight={theme === 'light'}
       />
 
       <SettingsModal
@@ -295,7 +317,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>(() => {
-    return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'dark';
+    return (localStorage.getItem('theme') as 'dark' | 'light' | 'system') || 'light';
   });
 
   return (

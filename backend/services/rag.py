@@ -351,7 +351,8 @@ class RagService:
                 model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
                 messages=messages,
                 tools=self.tools,
-                tool_choice="auto"
+                tool_choice="auto",
+                max_completion_tokens=4096
             )
             response_message = comp.choices[0].message
             tool_calls = response_message.tool_calls
@@ -440,8 +441,25 @@ class RagService:
                         citations = []
 
         except Exception as e:
-            print(f"OpenAI Completion Error: {e}")
-            answer = f"I'm sorry, I'm having trouble connecting to my brain right now. Please try again."
+            # Handle max_tokens error by retrying with max_completion_tokens
+            if "max_tokens" in str(e) and "max_completion_tokens" in str(e):
+                print("INFO: Retrying with max_completion_tokens...")
+                try:
+                    comp = self.oa_client.chat.completions.create(
+                        model=settings.AZURE_OPENAI_CHAT_DEPLOYMENT,
+                        messages=messages,
+                        tools=self.tools,
+                        tool_choice="auto",
+                        max_completion_tokens=4096
+                    )
+                    response_message = comp.choices[0].message
+                    answer = response_message.content
+                except Exception as e2:
+                    print(f"OpenAI Retry Error: {e2}")
+                    answer = f"I'm sorry, I'm having trouble connecting. Please try again."
+            else:
+                print(f"OpenAI Completion Error: {e}")
+                answer = f"I'm sorry, I'm having trouble connecting. Please try again."
 
         # 4. Save Bot Response
         history_service.save_message(session_id, "bot", answer, citations, temporary=temporary)

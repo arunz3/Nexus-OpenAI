@@ -1,0 +1,13 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html"
+  },
+  "routeRules": [
+    {
+      "route": "/api/*",
+      "proxyBackend": {
+        "resourceId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Web/sites/<BACKEND_APP_NAME>"
+      }
+    }
+  ]
+}

@@ -21,6 +21,7 @@ interface ChatAreaProps {
     onExport?: () => void;
     onRegenerate?: () => void;
     onConnectSN?: () => void;
+    isLight: boolean;
 }
 
 
@@ -39,7 +40,8 @@ export function ChatArea({
     onToggleTemporary,
     onExport,
     onRegenerate,
-    onConnectSN
+    onConnectSN,
+    isLight
 }: ChatAreaProps) {
     const bottomRef = useRef<HTMLDivElement>(null);
     const [isListening, setIsListening] = useState(false);
@@ -139,7 +141,7 @@ export function ChatArea({
                         <div className="mb-10 flex flex-col items-center animate-in fade-in slide-in-from-top-4 duration-1000">
                             <div className="relative mb-3">
                                 <img
-                                    src="/powerede_logo_full.png"
+                                    src={isLight ? "/logo-light.png" : "/logo-dark.png"}
                                     alt="Powerede"
                                     className="h-12 w-auto object-contain"
                                 />

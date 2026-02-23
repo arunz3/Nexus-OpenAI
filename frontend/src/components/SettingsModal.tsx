@@ -1,7 +1,9 @@
-import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity, Link } from 'lucide-react';
+import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Settings, Layout, Lock, ChevronRight, Box, Activity, Link, HelpCircle, Bug, ExternalLink } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 import { useLanguage, LANGUAGES, type Language } from '../lib/LanguageContext';
+import { useMsal } from "@azure/msal-react";
+import { loginRequest } from "../lib/authConfig";
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -13,7 +15,81 @@ interface SettingsModalProps {
     onSetTheme: (t: 'dark' | 'light' | 'system') => void;
 }
 
-type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account' | 'shared-links';
+type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account' | 'shared-links' | 'help';
+
+function CustomDropdown({
+    value,
+    onChange,
+    options,
+    isLight
+}: {
+    value: string;
+    onChange: (val: string) => void;
+    options: { value: string; label: string; badge?: string }[];
+    isLight: boolean;
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const label = options.find(o => o.value === value)?.label || value;
+
+    return (
+        <div className="relative">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                onBlur={() => setTimeout(() => setIsOpen(false), 200)}
+                className={cn(
+                    "inline-flex items-center justify-between shadow-sm font-medium leading-5 rounded-lg text-[13px] px-4 py-2 focus:outline-none min-w-[140px] transition-all",
+                    "text-white bg-[#29BDAB] hover:bg-[#22A696] border border-transparent"
+                )}
+                type="button"
+            >
+                {label}
+                <svg className={cn("w-4 h-4 ms-1.5 -me-0.5 transition-transform", isOpen && "rotate-180")} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m19 9-7 7-7-7" />
+                </svg>
+            </button>
+
+            {isOpen && (
+                <div className={cn(
+                    "absolute right-0 mt-2 z-50 border rounded-lg shadow-xl w-full min-w-[160px] animate-in fade-in zoom-in-95 duration-100",
+                    isLight ? "bg-white border-black/10" : "bg-[#212121] border-white/10"
+                )}>
+                    <ul className="p-1.5 text-[13px] font-medium flex flex-col gap-0.5">
+                        {options.map((opt) => (
+                            <li key={opt.value}>
+                                <button
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        onChange(opt.value);
+                                        setIsOpen(false);
+                                    }}
+                                    className={cn(
+                                        "inline-flex w-full items-center justify-between px-3 py-2.5 rounded-md transition-colors",
+                                        isLight
+                                            ? "hover:bg-black/5 text-black"
+                                            : "hover:bg-white/10 text-white",
+                                        value === opt.value && (isLight ? "bg-black/5" : "bg-white/10")
+                                    )}
+                                >
+                                    <span>{opt.label}</span>
+                                    {opt.badge && (
+                                        <span className={cn(
+                                            "ml-3 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest leading-none",
+                                            isLight ? "bg-amber-500/10 text-amber-600" : "bg-amber-500/10 text-amber-500"
+                                        )}>
+                                            {opt.badge}
+                                        </span>
+                                    )}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
+    );
+}
+
 
 export function SettingsModal({
     isOpen,
@@ -30,6 +106,28 @@ export function SettingsModal({
     const [userName, setUserName] = useState('Arun');
     const [showKnowledge, setShowKnowledge] = useState(false);
 
+    const { instance } = useMsal();
+    const activeAccount = instance.getActiveAccount();
+    const isAuthenticated = !!activeAccount;
+
+    useEffect(() => {
+        if (activeAccount?.name) {
+            setUserName(activeAccount.name);
+        }
+    }, [activeAccount]);
+
+    const handleLogin = () => {
+        instance.loginRedirect(loginRequest).catch(e => {
+            console.error(e);
+        });
+    };
+
+    const handleLogout = () => {
+        instance.logoutRedirect({
+            postLogoutRedirectUri: "/",
+        });
+    };
+
     const { language, setLanguage, t } = useLanguage();
 
     const isLight = theme === 'light';
@@ -45,8 +143,9 @@ export function SettingsModal({
         { id: 'apps', label: t('apps'), icon: Layout },
         { id: 'shared-links', label: 'Shared Links', icon: Link }, // Added
         { id: 'data-controls', label: 'Data controls', icon: Database },
-        { id: 'security', label: t('security') || 'Security', icon: Lock },
+        { id: 'security', label: t('Security') || 'Security', icon: Lock },
         { id: 'account', label: 'Account', icon: User },
+        { id: 'help', label: 'Help', icon: HelpCircle },
     ];
 
     return (
@@ -107,36 +206,32 @@ export function SettingsModal({
                                             <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>{t('theme')}</div>
                                             <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Choose between light and dark mode.</div>
                                         </div>
-                                        <select
+                                        <CustomDropdown
                                             value={theme}
-                                            onChange={(e) => onSetTheme(e.target.value as 'dark' | 'light' | 'system')}
-                                            className={cn(
-                                                "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-colors",
-                                                isLight ? "bg-white border-black/10 text-black" : "bg-[#212121] border-white/10 text-white"
-                                            )}
-                                        >
-                                            <option value="light">{t('light')}</option>
-                                            <option value="dark">{t('dark')}</option>
-                                            <option value="system">{t('system')}</option>
-                                        </select>
+                                            onChange={(val) => onSetTheme(val as 'dark' | 'light' | 'system')}
+                                            isLight={isLight}
+                                            options={[
+                                                { value: 'light', label: t('light') },
+                                                { value: 'dark', label: t('dark') },
+                                                { value: 'system', label: t('system') }
+                                            ]}
+                                        />
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <div className={cn("text-[13px] font-medium", isLight ? "text-black" : "text-white")}>{t('language')}</div>
                                             <div className={cn("text-[13px]", isLight ? "text-black/50" : "text-white/50")}>Interface language selection.</div>
                                         </div>
-                                        <select
+                                        <CustomDropdown
                                             value={language}
-                                            onChange={(e) => setLanguage(e.target.value as Language)}
-                                            className={cn(
-                                                "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-colors",
-                                                isLight ? "bg-white border-black/10 text-black" : "bg-[#212121] border-white/10 text-white"
-                                            )}
-                                        >
-                                            {Object.entries(LANGUAGES).map(([code, name]) => (
-                                                <option key={code} value={code}>{name}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(val) => setLanguage(val as Language)}
+                                            isLight={isLight}
+                                            options={Object.entries(LANGUAGES).map(([code, name]) => ({
+                                                value: code,
+                                                label: name,
+                                                badge: code !== 'en' ? 'Preview' : undefined
+                                            }))}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -482,18 +577,50 @@ export function SettingsModal({
 
                                     <div className={cn("pt-4 border-t", isLight ? "border-black/5" : "border-white/5")}>
                                         <h3 className={cn("text-[15px] font-semibold mb-4", isLight ? "text-black" : "text-white")}>Integrations</h3>
-                                        <button className={cn(
-                                            "w-full flex items-center justify-center gap-3 py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98]",
-                                            isLight ? "bg-black text-white hover:bg-black/90" : "bg-white text-black hover:bg-white/90"
-                                        )}>
-                                            <svg className="w-5 h-5" viewBox="0 0 23 23">
-                                                <rect width="11" height="11" fill="#f25022" />
-                                                <rect width="11" height="11" x="12" fill="#7fba00" />
-                                                <rect width="11" height="11" y="12" fill="#00a4ef" />
-                                                <rect width="11" height="11" x="12" y="12" fill="#ffb900" />
-                                            </svg>
-                                            Sign in with Microsoft
-                                        </button>
+                                        {!isAuthenticated ? (
+                                            <button
+                                                onClick={handleLogin}
+                                                className={cn(
+                                                    "w-full flex items-center justify-center gap-3 py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98]",
+                                                    isLight ? "bg-black text-white hover:bg-black/90" : "bg-white text-black hover:bg-white/90"
+                                                )}
+                                            >
+                                                <svg className="w-5 h-5" viewBox="0 0 23 23">
+                                                    <path fill="#f25022" d="M1 1h10v10H1z" />
+                                                    <path fill="#7fba00" d="M12 1h10v10H12z" />
+                                                    <path fill="#00a4ef" d="M1 12h10v10H1z" />
+                                                    <path fill="#ffb900" d="M12 12h10v10H12z" />
+                                                </svg>
+                                                Sign in with Microsoft
+                                            </button>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                <div className={cn("p-4 rounded-xl border flex items-center gap-3", isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/10")}>
+                                                    <div className="flex-1">
+                                                        <div className={cn("font-medium text-sm", isLight ? "text-black" : "text-white")}>{activeAccount?.name}</div>
+                                                        <div className={cn("text-xs truncate", isLight ? "text-black/60" : "text-white/60")}>{activeAccount?.username}</div>
+
+                                                        {/* Metadata Lines */}
+                                                        <div className={cn("mt-1 text-xs", isLight ? "text-gray-500" : "text-gray-400")}>
+                                                            Connected via Microsoft Entra ID
+                                                        </div>
+                                                        <div className={cn("text-xs", isLight ? "text-gray-500" : "text-gray-400")}>
+                                                            Last authenticated: {new Date().toLocaleDateString()}
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded font-bold uppercase tracking-wider">Connected</div>
+                                                </div>
+                                                <button
+                                                    onClick={handleLogout}
+                                                    className={cn(
+                                                        "w-full py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98] border",
+                                                        isLight ? "border-black/10 hover:bg-black/5 text-black" : "border-white/10 hover:bg-white/5 text-white"
+                                                    )}
+                                                >
+                                                    Sign Out
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className={cn("space-y-4 pb-4 pt-6 border-t", isLight ? "border-black/5" : "border-white/5")}>
@@ -509,9 +636,13 @@ export function SettingsModal({
                                                 <Box className={cn("w-6 h-6", isLight ? "text-black/40" : "text-white/60")} />
                                             </div>
                                             <div className="text-center">
-                                                <div className="text-sm font-semibold text-[#29BDAB]">{userName}GPT</div>
-                                                <div className={cn("text-[11px] flex items-center justify-center gap-1 mt-1", isLight ? "text-black/30" : "text-white/40")}>
-                                                    By {userName} <ChevronRight className="w-2 h-2" />
+                                                <div className="text-lg font-semibold text-teal-600">Powerede AI Assistant</div>
+                                                <div className="text-sm text-gray-500 mt-1">
+                                                    Enterprise Knowledge & Automation Engine
+                                                </div>
+
+                                                <div className="mt-3 text-xs font-mono text-gray-500 tracking-wide">
+                                                    Model · Azure OpenAI GPT-o4-mini
                                                 </div>
                                             </div>
                                         </div>
@@ -520,6 +651,42 @@ export function SettingsModal({
                             </div>
                         )}
 
+                        {/* Help Tab */}
+                        {activeTab === 'help' && (
+                            <div className="space-y-6 animate-in fade-in duration-300">
+                                <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>Help & Support</h2>
+                                <div className="space-y-4 pt-2">
+                                    {[
+                                        { title: "Help Center", desc: "Get answers to common questions and tutorials.", icon: HelpCircle },
+                                        { title: "Feedback & Report Bug", desc: "Share your thoughts or report an issue.", icon: Bug },
+                                        { title: "Terms and Policies", desc: "Read our terms of service and privacy policies.", icon: ExternalLink }
+                                    ].map((item, idx) => (
+                                        <div key={idx}
+                                            className={cn(
+                                                "flex items-center justify-between p-4 border rounded-xl group hover:shadow-md transition-all cursor-pointer",
+                                                isLight ? "bg-black/5 border-black/10 hover:bg-white" : "bg-[#212121] border-white/10 hover:bg-[#2A2A2A]"
+                                            )}>
+                                            <div className="flex items-center gap-4">
+                                                <div className={cn("p-2.5 rounded-lg", isLight ? "bg-black/5 text-black/60" : "bg-white/5 text-white/60")}>
+                                                    <item.icon className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className={cn("text-[14px] font-semibold", isLight ? "text-black" : "text-white")}>{item.title}</div>
+                                                        <span className={cn(
+                                                            "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest leading-none",
+                                                            isLight ? "bg-black/10 text-black/50" : "bg-white/10 text-white/50"
+                                                        )}>Soon</span>
+                                                    </div>
+                                                    <div className={cn("text-[12px] mt-0.5", isLight ? "text-black/50" : "text-white/50")}>{item.desc}</div>
+                                                </div>
+                                            </div>
+                                            <ChevronRight className={cn("w-4 h-4 transition-transform group-hover:translate-x-1", isLight ? "text-black/40" : "text-white/40")} />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Dummy Tabs for consistent look */}
                         {(['notifications', 'personalization', 'schedules'].includes(activeTab)) && (

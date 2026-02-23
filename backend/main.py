@@ -10,6 +10,8 @@ from core.config import settings
 
 app = FastAPI(title="Powerede GenAI Backend")
 
+print(f"LOADING CONFIG: Endpoint='{settings.AZURE_OPENAI_ENDPOINT}', Model='{settings.AZURE_OPENAI_CHAT_DEPLOYMENT}'")
+
 # Background Sync State
 sync_state = {
     "last_sync": "Never",

@@ -13,6 +13,7 @@ import {
 import { cn } from '../lib/utils';
 import type { SessionSummary } from '../api';
 import { useLanguage } from '../lib/LanguageContext';
+import { useMsal } from "@azure/msal-react";
 
 interface SidebarProps {
     sessions: SessionSummary[];
@@ -24,6 +25,7 @@ interface SidebarProps {
     onIndexClick: () => void;
     isOpen: boolean;
     onToggle: () => void;
+    isLight: boolean;
 }
 
 export function Sidebar({
@@ -35,14 +37,20 @@ export function Sidebar({
     onClearHistory,
     onIndexClick,
     isOpen,
-    onToggle
+    onToggle,
+    isLight
 }: SidebarProps) {
     const [searchTerm, setSearchTerm] = useState('');
     const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
     const { t } = useLanguage();
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+    const { instance } = useMsal();
+    const activeAccount = instance.getActiveAccount();
 
-    const [userName, setUserName] = useState(() => localStorage.getItem('user_display_name') || t('you'));
+    const [userName, setUserName] = useState(() =>
+        activeAccount?.name || localStorage.getItem('user_display_name') || t('you')
+    );
+    const userEmail = activeAccount?.username || '';
 
     // Listen for profile updates
     useState(() => {
@@ -93,7 +101,7 @@ export function Sidebar({
                 <div className="p-5 flex items-center justify-between">
                     <div className="flex flex-col gap-1">
                         <img
-                            src="/powerede_logo_full.png"
+                            src={isLight ? "/logo-light.png" : "/logo-dark.png"}
                             alt="Powerede"
                             className="h-8 w-auto object-contain"
                         />
@@ -217,7 +225,7 @@ export function Sidebar({
                         <div className="absolute bottom-full left-3 w-[250px] bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-xl mb-2 overflow-hidden animate-in slide-in-from-bottom-2 z-50">
                             <div className="p-3 border-b border-[var(--border-color)]">
                                 <div className="font-bold text-[var(--text-color)] truncate">{userName}</div>
-                                <div className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider">{t('end_user')}</div>
+                                <div className="text-[10px] text-[var(--text-secondary)] lowercase tracking-normal truncate">{userEmail}</div>
                             </div>
                             <div className="p-1">
                                 <button
@@ -245,9 +253,10 @@ export function Sidebar({
                             <div className="p-1 border-t border-[var(--border-color)]">
                                 <button
                                     onClick={() => {
-                                        if (confirm("Are you sure you want to sign out? This will clear your local session.")) {
-                                            localStorage.clear();
-                                            window.location.reload();
+                                        if (confirm("Are you sure you want to sign out?")) {
+                                            instance.logoutRedirect({
+                                                postLogoutRedirectUri: "/",
+                                            });
                                         }
                                         setIsProfileMenuOpen(false);
                                     }}
@@ -268,9 +277,9 @@ export function Sidebar({
                         <div className="w-9 h-9 rounded-xl bg-[#29BDAB] flex items-center justify-center text-xs font-bold text-white shadow-lg shadow-[#29BDAB]/20 group-hover:scale-105 transition-transform">
                             {userName.charAt(0).toUpperCase()}
                         </div>
-                        <div className="flex-1 text-left">
+                        <div className="flex-1 text-left min-w-0">
                             <div className="text-sm font-bold text-[var(--text-color)] truncate max-w-[140px]" title={userName}>{userName}</div>
-                            <div className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-tight">{t('end_user')}</div>
+                            <div className="text-[10px] text-[var(--text-secondary)] lowercase tracking-normal truncate pr-2">{userEmail}</div>
                         </div>
                         <ChevronUp className={cn("w-4 h-4 text-[var(--text-secondary)] transition-transform", isProfileMenuOpen && "rotate-180")} />
                     </button>
