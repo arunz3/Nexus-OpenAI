@@ -73,7 +73,7 @@ export function ToolsModal({
             name: 'OneDrive',
             type: 'Connector',
             description: 'File hosting and synchronization service',
-            icon: 'https://upload.wikimedia.org/wikipedia/commons/3/3c/Microsoft_OneDrive_logo_%282019%29.svg',
+            icon: '/onedrive.png',
             connected: false,
             onClick: () => handleComingSoon('OneDrive'),
             color: 'text-[#0078D4]'
@@ -93,7 +93,7 @@ export function ToolsModal({
             name: 'Microsoft Dataverse',
             type: 'Connector',
             description: 'Smart, secure, and scalable data storage',
-            icon: 'https://upload.wikimedia.org/wikipedia/commons/0/06/Microsoft_Dataverse_logo.svg',
+            icon: '/dataverse.png',
             connected: false,
             onClick: () => handleComingSoon('Dataverse'),
             color: 'text-[#007436]'
@@ -158,7 +158,10 @@ export function ToolsModal({
             onClick: () => handleComingSoon('MongoDB'),
             color: 'text-[#47A248]'
         }
-    ];
+    ].map(tool => ({
+        ...tool,
+        badge: tool.id === 'jira' ? 'Preview' : undefined
+    }));
 
     const filteredTools = tools.filter(tool =>
         (activeFilter === 'All' || tool.type === activeFilter) &&
@@ -270,7 +273,17 @@ export function ToolsModal({
                             </div>
 
                             <div className="flex-1 flex flex-col justify-end">
-                                <h3 className={cn("text-lg font-bold mb-1.5", isLight ? "text-black" : "text-white")}>{tool.name}</h3>
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                    <h3 className={cn("text-lg font-bold", isLight ? "text-black" : "text-white")}>{tool.name}</h3>
+                                    {tool.badge && (
+                                        <span className={cn(
+                                            "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest leading-none mt-1 shadow-sm",
+                                            tool.badge === 'Preview'
+                                                ? (isLight ? "bg-amber-500/10 text-amber-600 border border-amber-500/20" : "bg-amber-500/10 text-amber-500 border border-amber-500/20")
+                                                : (isLight ? "bg-black/5 text-black/50 border border-black/10" : "bg-white/5 text-white/50 border border-white/10")
+                                        )}>{tool.badge}</span>
+                                    )}
+                                </div>
                                 <div className="flex items-center gap-2 mb-3">
                                     <span className={cn(
                                         "text-[10px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-50",
