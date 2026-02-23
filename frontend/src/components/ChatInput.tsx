@@ -325,7 +325,7 @@ export function ChatInput({
             </div>
 
             <div className="text-center mt-2.5 text-[8px] font-bold text-[var(--text-secondary)] opacity-30 tracking-[0.3em] uppercase">
-                Powerede GenAI Assistant • v2.0
+                Powerede GenAI Assistant • v1.0
             </div>
         </div>
     );
