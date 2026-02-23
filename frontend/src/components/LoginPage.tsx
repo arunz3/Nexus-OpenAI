@@ -70,7 +70,7 @@ export function LoginPage({ theme }: { theme: 'dark' | 'light' | 'system' }) {
                 </div>
 
                 <div className="absolute bottom-12 left-16 xl:left-24 text-white/20 text-xs font-medium tracking-[0.2em] uppercase">
-                    Enterprise Edition • v2.0
+                    Enterprise Edition • v1.0
                 </div>
             </div>
 
@@ -120,7 +120,11 @@ export function LoginPage({ theme }: { theme: 'dark' | 'light' | 'system' }) {
                                 <a href="#" className="hover:text-[#29BDAB] transition-colors">Privacy Policy</a>
                                 <a href="#" className="hover:text-[#29BDAB] transition-colors">Terms of Service</a>
                             </div>
-                            <p>© 2026 Powerede.ai. All rights reserved.</p>
+                            {/* <p>© 2026 Powerede.ai. All rights reserved.</p> */}
+                            <p>© 2026 &nbsp;
+                                <a href="https://powerede.ai" target="_blank" rel="noopener noreferrer">Powerede.ai</a>. 
+                                All rights reserved.
+                            </p>
                         </div>
                     </div>
                 </div>
