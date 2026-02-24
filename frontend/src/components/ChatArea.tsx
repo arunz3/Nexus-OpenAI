@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Ghost, Loader2, Mic, Activity, Megaphone, Users, PanelLeftOpen, Bell, Mail } from 'lucide-react';
+import { Loader2, Mic, Activity, Megaphone, Users, PanelLeftOpen, Bell, Mail } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ChatMessage } from '../api';
 import { ChatInput } from './ChatInput';
@@ -278,7 +278,21 @@ export function ChatArea({
                     )}
                     title="Toggle Temporary Chat"
                 >
-                    <Ghost className={cn("w-4.5 h-4.5", !isTemporary && "opacity-50")} />
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={cn("w-4.5 h-4.5", !isTemporary && "opacity-50")}
+                    >
+                        <path d="M14 18a2 2 0 0 0-4 0" />
+                        <path d="m19 11-2.11-6.657a2 2 0 0 0-2.752-1.148l-1.276.61A2 2 0 0 1 12 4H8.5a2 2 0 0 0-1.925 1.456L5 11" />
+                        <path d="M2 11h20" />
+                        <circle cx="17" cy="18" r="3" />
+                        <circle cx="7" cy="18" r="3" />
+                    </svg>
                 </button>
             </div>
 

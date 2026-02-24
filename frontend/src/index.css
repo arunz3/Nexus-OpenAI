@@ -30,18 +30,18 @@
 }
 
 :root.dark {
-  --bg-color: #09090b;
-  --text-color: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --sidebar-bg: #0d0d0d;
-  --border-color: #1a1a1a;
-  --input-bg: #18181b;
-  --card-bg: #0d0d0d;
-  --hover-bg: #141414;
-  --modal-overlay: rgba(0, 0, 0, 0.6);
+  --bg-color: #121820;
+  --text-color: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --sidebar-bg: #0b0f14;
+  --border-color: #1e293b;
+  --input-bg: #1e293b;
+  --card-bg: #1a222e;
+  --hover-bg: #232d3d;
+  --modal-overlay: rgba(0, 0, 0, 0.7);
   --accent-color: #29BDAB;
-  --ring-color: rgba(41, 189, 171, 0.1);
-  --chat-bot-bg: #111111;
+  --ring-color: rgba(41, 189, 171, 0.15);
+  --chat-bot-bg: #161e29;
   color-scheme: dark;
 }
 
