@@ -140,7 +140,7 @@ export function ChatInput({
     return (
         <div className="w-full max-w-2xl mx-auto px-4 relative">
             {isMenuOpen && (
-                <div className="absolute bottom-full mb-2 left-4 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-2 z-50">
+                <div className="absolute top-full mt-2 left-4 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-top-2 z-50">
                     {/* Tools Section */}
                     {filteredTools.length > 0 && (
                         <>
@@ -258,7 +258,7 @@ export function ChatInput({
                             </button>
 
                             {isModelMenuOpen && (
-                                <div className="absolute bottom-full mb-2 left-0 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-xl overflow-hidden animate-in slide-in-from-bottom-2 z-50 ring-1 ring-black/5 dark:ring-white/10">
+                                <div className="absolute top-full mt-1 right-0 w-48 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl shadow-xl overflow-hidden animate-in slide-in-from-top-2 z-50 ring-1 ring-black/5 dark:ring-white/10">
                                     <div className="group">
                                         <button
                                             onClick={() => {
