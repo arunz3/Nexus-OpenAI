@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { User, Copy, Check, Share2, RotateCcw, MoreHorizontal, Mail } from 'lucide-react';
+import { Copy, Check, Share2, RotateCcw, MoreHorizontal, Mail, BotMessageSquare } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ChatMessage } from '../api';
 
@@ -10,9 +10,10 @@ interface MessageItemProps {
     modelName: string;
     onExport?: () => void;
     onRegenerate?: () => void;
+    userName?: string;
 }
 
-export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageItemProps) {
+export function MessageItem({ msg, modelName, onExport, onRegenerate, userName = 'User' }: MessageItemProps) {
     const isBot = msg.role === 'bot';
     const [copied, setCopied] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
@@ -30,6 +31,14 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageI
         setShowMenu(false);
     };
 
+    const getInitials = (name: string) => {
+        const parts = name.trim().split(/\s+/);
+        if (parts.length >= 2) {
+            return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+        }
+        return name.substring(0, Math.min(name.length, 2)).toUpperCase();
+    };
+
     return (
         <div className={cn(
             "w-full py-6 md:py-10 transition-colors group/msg",
@@ -38,12 +47,14 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate }: MessageI
             <div className="max-w-4xl mx-auto px-4 md:px-6 flex gap-4 md:gap-6">
                 {/* Avatar */}
                 <div className={cn(
-                    "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-all text-xs font-bold",
-                    isBot
-                        ? "bg-[var(--color-powerede-teal)] text-white"
-                        : "bg-[var(--card-bg)] border border-[var(--border-color)] text-[var(--text-color)] opacity-60"
+                    "w-9 h-9 flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-all duration-300 overflow-hidden",
+                    isBot ? "bg-[#121820] dark:bg-zinc-800 rounded-xl text-[#29BDAB] shadow-lg shadow-black/5" : "bg-zinc-200 dark:bg-zinc-800 rounded-full"
                 )}>
-                    {isBot ? 'P' : <User className="w-5 h-5" />}
+                    {isBot ? (
+                        <BotMessageSquare className="w-5 h-5 active:scale-95 transition-transform" />
+                    ) : (
+                        <span className="font-extrabold text-zinc-800 dark:text-zinc-100 text-[11px] tracking-tight">{getInitials(userName)}</span>
+                    )}
                 </div>
 
                 {/* Content Area */}

@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Ghost, Loader2, Mic, Activity, Megaphone, Users, PanelLeftOpen } from 'lucide-react';
+import { Ghost, Loader2, Mic, Activity, Megaphone, Users, PanelLeftOpen, Bell, Mail } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { ChatMessage } from '../api';
 import { ChatInput } from './ChatInput';
@@ -22,6 +22,7 @@ interface ChatAreaProps {
     onRegenerate?: () => void;
     onConnectSN?: () => void;
     isLight: boolean;
+    userName?: string;
 }
 
 
@@ -41,10 +42,64 @@ export function ChatArea({
     onExport,
     onRegenerate,
     onConnectSN,
-    isLight
+    isLight,
+    userName = 'User'
 }: ChatAreaProps) {
     const bottomRef = useRef<HTMLDivElement>(null);
     const [isListening, setIsListening] = useState(false);
+    const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+
+    const [notifications, setNotifications] = useState<{
+        id: number;
+        user: string;
+        avatar: string;
+        message: string;
+        time: string;
+        type: string;
+        unread: boolean;
+    }[]>(() => {
+        const saved = localStorage.getItem('user_notifications');
+        return saved ? JSON.parse(saved) : [];
+    });
+
+    const processedMessagesRef = useRef(0);
+
+    // Watch for new incidents in messages
+    useEffect(() => {
+        if (!loading && messages.length > processedMessagesRef.current) {
+            const lastMsg = messages[messages.length - 1];
+            if (lastMsg.role === 'bot') {
+                const incidentMatch = lastMsg.content.match(/INC\d+/i);
+                if (incidentMatch) {
+                    const incidentId = incidentMatch[0].toUpperCase();
+                    // Check if we already have a notification for this incident to be safe
+                    const alreadyNotified = notifications.some(n => n.message.includes(incidentId));
+
+                    if (!alreadyNotified) {
+                        const newNotif = {
+                            id: Date.now(),
+                            user: "ServiceNow",
+                            avatar: "/servicenow_logo.png",
+                            message: `New Incident created ${incidentId}`,
+                            time: "Just now",
+                            type: 'incident',
+                            unread: true
+                        };
+                        setNotifications(prev => [newNotif, ...prev]);
+                    }
+                }
+            }
+            processedMessagesRef.current = messages.length;
+        }
+    }, [messages, loading, notifications]);
+
+    useEffect(() => {
+        localStorage.setItem('user_notifications', JSON.stringify(notifications));
+    }, [notifications]);
+
+    const handleClearNotifications = () => {
+        setNotifications([]);
+    };
 
     // Combine real messages with pending message for display
     const displayMessages = [...messages];
@@ -120,6 +175,99 @@ export function ChatArea({
 
             {/* Top Navigation - Right Side */}
             <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
+                <div className="relative">
+                    <button
+                        onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                        className={cn(
+                            "relative p-2.5 rounded-xl border shadow-sm hover:shadow-md transition-all flex items-center justify-center min-w-[40px]",
+                            isNotificationOpen
+                                ? "bg-[var(--text-color)] text-[var(--bg-color)] border-[var(--text-color)]"
+                                : "bg-[var(--sidebar-bg)] border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-color)] opacity-60 hover:opacity-100"
+                        )}
+                        title="Notifications"
+                    >
+                        <Bell className="w-4.5 h-4.5" />
+                        {notifications.some(n => n.unread) && (
+                            <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 border-2 border-[var(--bg-color)] rounded-full" />
+                        )}
+                    </button>
+
+                    {isNotificationOpen && (
+                        <div className={cn(
+                            "absolute right-0 mt-3 w-80 sm:w-96 rounded-2xl shadow-2xl border overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50",
+                            isLight ? "bg-white border-black/10 shadow-black/5" : "bg-[#1C1C1E] border-white/10 shadow-black/40"
+                        )}>
+                            <div className={cn(
+                                "px-4 py-3 flex items-center justify-between border-b",
+                                isLight ? "bg-black/5 border-black/5" : "bg-white/5 border-white/5"
+                            )}>
+                                <span className={cn("text-xs font-bold uppercase tracking-widest", isLight ? "text-black/60" : "text-white/60")}>Notifications</span>
+                                <div className="flex items-center gap-2">
+                                    {notifications.length > 0 && (
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleClearNotifications();
+                                            }}
+                                            className="text-[9px] font-black text-[#29BDAB] hover:text-[#22A696] uppercase tracking-widest transition-colors mr-2"
+                                        >
+                                            Clear All
+                                        </button>
+                                    )}
+                                    <span className="px-2 py-0.5 rounded-full bg-[#29BDAB] text-[8px] font-black text-white uppercase">
+                                        {notifications.filter(n => n.unread).length} New
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="divide-y divide-[var(--border-color)] max-h-[400px] overflow-y-auto">
+                                {notifications.length > 0 ? (
+                                    notifications.map(n => (
+                                        <div key={n.id} className={cn(
+                                            "p-4 flex gap-3 hover:bg-[var(--hover-bg)] transition-colors cursor-pointer group",
+                                            n.unread && (isLight ? "bg-blue-500/5" : "bg-blue-500/10")
+                                        )}>
+                                            <div className="relative shrink-0">
+                                                <img src={n.avatar} className="w-10 h-10 rounded-full object-cover" alt={n.user} />
+                                                <div className={cn(
+                                                    "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 flex items-center justify-center",
+                                                    isLight ? "border-white" : "border-[#1C1C1E]",
+                                                    n.type === 'message' ? "bg-teal-500" : (n.type === 'incident' ? "bg-green-500" : "bg-zinc-500")
+                                                )}>
+                                                    {n.type === 'message' ? <Mail className="w-2.5 h-2.5 text-white" /> : (n.type === 'incident' ? <Activity className="w-2.5 h-2.5 text-white" /> : <Users className="w-2.5 h-2.5 text-white" />)}
+                                                </div>
+                                            </div>
+                                            <div className="flex-1 min-w-0 text-left">
+                                                <div className={cn("text-xs leading-relaxed", isLight ? "text-black/80" : "text-white/80")}>
+                                                    <span className="font-bold">{n.user}</span> {n.type === 'message' ? 'sent a message' : (n.type === 'incident' ? 'created an incident' : 'started following you')}:
+                                                    <span className="opacity-60 block mt-0.5 italic">"{n.message}"</span>
+                                                </div>
+                                                <div className="text-[9px] font-bold text-[#29BDAB] mt-2 uppercase tracking-tighter opacity-70">{n.time}</div>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="p-10 text-center">
+                                        <div className="w-12 h-12 bg-[var(--text-color)]/5 rounded-full flex items-center justify-center mx-auto mb-3">
+                                            <Bell className="w-5 h-5 opacity-20" />
+                                        </div>
+                                        <div className={cn("text-[10px] font-bold uppercase tracking-[0.2em] opacity-30", isLight ? "text-black" : "text-white")}>
+                                            All Caught Up
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <button className={cn(
+                                "w-full py-3 text-[10px] font-bold uppercase tracking-widest border-t transition-colors",
+                                isLight ? "bg-black/5 border-black/5 text-black/40 hover:text-black" : "bg-white/5 border-white/5 text-white/40 hover:text-white"
+                            )}>
+                                View All Activity
+                            </button>
+                        </div>
+                    )}
+                </div>
+
                 <button
                     onClick={onToggleTemporary}
                     className={cn(
@@ -148,7 +296,7 @@ export function ChatArea({
                                 <div className="absolute -top-2 -right-6 px-1.5 py-0.5 bg-[#29BDAB] text-[6px] font-black text-white rounded-full tracking-tighter shadow-sm">GenAI</div>
                             </div>
                             <h1 className="text-[var(--text-color)] opacity-40 text-[8px] font-bold tracking-[0.5em] uppercase text-center max-w-xs cursor-default">
-                                Powerede GenAI Node
+                                Powerede GenAI
                             </h1>
                         </div>
 
@@ -194,6 +342,7 @@ export function ChatArea({
                                 modelName="Powerede-Vision"
                                 onExport={onExport}
                                 onRegenerate={onRegenerate}
+                                userName={userName}
                             />
                         ))}
 

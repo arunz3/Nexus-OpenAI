@@ -2,7 +2,7 @@ import { X, Search, Unplug } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState } from 'react';
 import { useLanguage } from '../lib/LanguageContext';
-import { showToast } from './ui/Toast';
+import { showToast } from '../lib/toast';
 
 interface ToolsModalProps {
     isOpen: boolean;
@@ -77,6 +77,17 @@ export function ToolsModal({
             connected: false,
             onClick: () => handleComingSoon('OneDrive'),
             color: 'text-[#0078D4]'
+        },
+        {
+            id: 'salesforce',
+            name: 'Salesforce',
+            type: 'Connector',
+            description: 'Customer relationship management (CRM) platform',
+            icon: '/salesforce.png',
+            connected: false,
+            badge: 'SOON',
+            onClick: () => handleComingSoon('Salesforce'),
+            color: 'text-[#00A1E0]'
         },
         {
             id: 'excel',
@@ -157,10 +168,10 @@ export function ToolsModal({
             connected: false,
             onClick: () => handleComingSoon('MongoDB'),
             color: 'text-[#47A248]'
-        }
+        },
     ].map(tool => ({
         ...tool,
-        badge: tool.id === 'jira' ? 'Preview' : undefined
+        badge: (tool as any).badge || (tool.id === 'jira' ? 'Preview' : undefined)
     }));
 
     const filteredTools = tools.filter(tool =>
@@ -277,10 +288,12 @@ export function ToolsModal({
                                     <h3 className={cn("text-lg font-bold", isLight ? "text-black" : "text-white")}>{tool.name}</h3>
                                     {tool.badge && (
                                         <span className={cn(
-                                            "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest leading-none mt-1 shadow-sm",
+                                            "px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.1em] leading-none mt-1 shadow-sm",
                                             tool.badge === 'Preview'
                                                 ? (isLight ? "bg-amber-500/10 text-amber-600 border border-amber-500/20" : "bg-amber-500/10 text-amber-500 border border-amber-500/20")
-                                                : (isLight ? "bg-black/5 text-black/50 border border-black/10" : "bg-white/5 text-white/50 border border-white/10")
+                                                : tool.badge === 'SOON'
+                                                    ? (isLight ? "bg-blue-500/10 text-blue-600 border border-blue-500/20" : "bg-blue-500/10 text-blue-500 border border-blue-500/20")
+                                                    : (isLight ? "bg-black/5 text-black/50 border border-black/10" : "bg-white/5 text-white/50 border border-white/10")
                                         )}>{tool.badge}</span>
                                     )}
                                 </div>

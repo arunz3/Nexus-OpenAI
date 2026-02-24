@@ -19,7 +19,7 @@ describe('ChatArea Component', () => {
 
     it('renders empty state correctly', () => {
         render(<ChatArea {...defaultProps} />);
-        expect(screen.getByText(/Powerede GenAI Node/i)).toBeInTheDocument();
+        expect(screen.getByText(/Powerede GenAI/i)).toBeInTheDocument();
         expect(screen.getByPlaceholderText(/Ask Powerede anything/i)).toBeInTheDocument();
     });
 

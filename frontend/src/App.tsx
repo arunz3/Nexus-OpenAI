@@ -12,6 +12,7 @@ import { ToolsModal } from './components/ToolsModal';
 import { chat, getHistory, getSession, deleteSession, triggerIndex, clearAllHistory, type SNAuth, type JiraAuth } from './api';
 import { LanguageProvider, useLanguage } from './lib/LanguageContext';
 import { ToastProvider } from './components/ui/Toast';
+import { showToast } from './lib/toast';
 
 interface MainLayoutProps {
   theme: 'dark' | 'light' | 'system';
@@ -50,11 +51,13 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
   const handleDisconnectSN = () => {
     setSnAuth(null);
     localStorage.removeItem('sn_auth');
+    showToast("ServiceNow account has been disconnected.", "danger", "Alert!");
   };
 
   const handleDisconnectJira = () => {
     setJiraAuth(null);
     localStorage.removeItem('jira_auth');
+    showToast("Jira Software account has been disconnected.", "danger", "Alert!");
   };
 
   // Theme Effect
@@ -182,6 +185,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
     if (added && confirm(`Start indexing for newly added site: ${added}?`)) {
       indexMutation.mutate(added);
     }
+    showToast("SharePoint site configuration updated successfully.", "success", "Success alert!");
   };
 
   const isBotThinking = chatMutation.isPending;
@@ -209,7 +213,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
-  const { inProgress } = useMsal();
+  const { instance, inProgress } = useMsal();
   const isAuthenticated = useIsAuthenticated();
 
   // If MSAL is still initializing, don't show the login page yet to prevent flickering
@@ -264,6 +268,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onRegenerate={handleRegenerate}
         onConnectSN={() => setIsToolsModalOpen(true)}
         isLight={theme === 'light'}
+        userName={instance.getActiveAccount()?.name || 'User'}
       />
 
       <SettingsModal
@@ -274,6 +279,12 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onSyncSite={(url) => indexMutation.mutate(url)}
         theme={theme}
         onSetTheme={setTheme}
+        snConnected={!!snAuth}
+        jiraConnected={!!jiraAuth}
+        onConnectSN={() => setIsSNModalOpen(true)}
+        onConnectJira={() => setIsJiraModalOpen(true)}
+        onDisconnectSN={handleDisconnectSN}
+        onDisconnectJira={handleDisconnectJira}
       />
 
       <ServiceNowConnectModal
@@ -282,6 +293,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onConnect={(auth) => {
           setSnAuth(auth);
           localStorage.setItem('sn_auth', JSON.stringify(auth));
+          showToast("ServiceNow connected successfully.", "success", "Success alert!");
         }}
         onDisconnect={handleDisconnectSN}
         currentAuth={snAuth}
@@ -294,6 +306,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onConnect={(auth) => {
           setJiraAuth(auth);
           localStorage.setItem('jira_auth', JSON.stringify(auth));
+          showToast("Jira Software connected successfully.", "success", "Success alert!");
         }}
         onDisconnect={handleDisconnectJira}
         currentAuth={jiraAuth}
@@ -322,7 +335,7 @@ export default function App() {
 
   return (
     <LanguageProvider>
-      <ToastProvider isLight={theme === 'light'}>
+      <ToastProvider>
         <MainLayout theme={theme} setTheme={setTheme} />
       </ToastProvider>
     </LanguageProvider>

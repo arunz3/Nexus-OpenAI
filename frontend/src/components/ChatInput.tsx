@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Send, Plus, Mic, Paperclip, X, FileText, AppWindow, Activity, ChevronDown, Check } from 'lucide-react';
+import { Send, Plus, Mic, Paperclip, X, FileText, AppWindow, Activity, ChevronDown, Check, Cloud } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface ChatInputProps {
@@ -35,7 +35,8 @@ export function ChatInput({
     const tools = [
         { id: 'servicenow', name: 'ServiceNow', icon: Activity, color: 'text-green-500' },
         { id: 'jira', name: 'Jira', icon: FileText, color: 'text-blue-500' },
-        { id: 'sharepoint', name: 'SharePoint', icon: AppWindow, color: 'text-cyan-500' } // Using AppWindow as placeholder
+        { id: 'sharepoint', name: 'SharePoint', icon: AppWindow, color: 'text-cyan-500' },
+        { id: 'salesforce', name: 'Salesforce', icon: Cloud, color: 'text-[#00A1E0]' }
     ];
 
     // Filter tools based on query after @

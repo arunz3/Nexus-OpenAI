@@ -62,6 +62,14 @@ export function Sidebar({
         return () => window.removeEventListener('user_profile_updated', handleProfileUpdate);
     });
 
+    const getInitials = (name: string) => {
+        const parts = name.trim().split(/\s+/);
+        if (parts.length >= 2) {
+            return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+        }
+        return name.substring(0, Math.min(name.length, 2)).toUpperCase();
+    };
+
     const filteredSessions = sessions.filter(session =>
         session.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -272,10 +280,10 @@ export function Sidebar({
                     {/* User Profile Button */}
                     <button
                         onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                        className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all border border-transparent hover:border-[var(--border-color)] group"
+                        className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all duration-300 border border-transparent hover:border-[#29BDAB]/30 hover:shadow-[0_0_20px_rgba(41,189,171,0.15)] group"
                     >
-                        <div className="w-9 h-9 rounded-xl bg-[#29BDAB] flex items-center justify-center text-xs font-bold text-white shadow-lg shadow-[#29BDAB]/20 group-hover:scale-105 transition-transform">
-                            {userName.charAt(0).toUpperCase()}
+                        <div className="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-zinc-200 dark:bg-zinc-800 rounded-full shrink-0 ring-1 ring-black/5 dark:ring-white/10 shadow-sm transition-all duration-300 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700 group-hover:shadow-[0_0_15px_rgba(41,189,171,0.4)] group-hover:scale-105">
+                            <span className="font-bold text-zinc-700 dark:text-zinc-200 text-sm tracking-tight">{getInitials(userName)}</span>
                         </div>
                         <div className="flex-1 text-left min-w-0">
                             <div className="text-sm font-bold text-[var(--text-color)] truncate max-w-[140px]" title={userName}>{userName}</div>

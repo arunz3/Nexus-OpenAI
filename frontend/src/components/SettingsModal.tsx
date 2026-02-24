@@ -13,6 +13,12 @@ interface SettingsModalProps {
     onSyncSite: (url: string) => void;
     theme: 'dark' | 'light' | 'system';
     onSetTheme: (t: 'dark' | 'light' | 'system') => void;
+    snConnected: boolean;
+    jiraConnected: boolean;
+    onConnectSN: () => void;
+    onConnectJira: () => void;
+    onDisconnectSN: () => void;
+    onDisconnectJira: () => void;
 }
 
 type TabType = 'general' | 'notifications' | 'personalization' | 'apps' | 'schedules' | 'data-controls' | 'security' | 'account' | 'shared-links' | 'help';
@@ -98,7 +104,13 @@ export function SettingsModal({
     onSaveSiteUrls,
     onSyncSite,
     theme,
-    onSetTheme
+    onSetTheme,
+    snConnected,
+    jiraConnected,
+    onConnectSN,
+    onConnectJira,
+    onDisconnectSN,
+    onDisconnectJira
 }: SettingsModalProps) {
     const [localUrls, setLocalUrls] = useState<string[]>(siteUrls);
     const [newUrl, setNewUrl] = useState('');
@@ -304,38 +316,113 @@ export function SettingsModal({
                         {activeTab === 'apps' && (
                             <div className="space-y-6 animate-in fade-in duration-300">
                                 <h2 className={cn("text-xl font-semibold", isLight ? "text-black" : "text-white")}>{t('apps')}</h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
                                     {[
-                                        { name: 'ServiceNow', icon: Activity, color: isLight ? 'bg-green-100/50' : 'bg-green-600/20', logo: '/servicenow_logo.png' },
-                                        { name: 'SharePoint', icon: Globe, color: isLight ? 'bg-teal-100/50' : 'bg-teal-600/20', logo: '/sharepoint.png' },
-                                        { name: 'Workday', icon: Box, color: isLight ? 'bg-blue-100/50' : 'bg-blue-600/20', logo: '/workday.png' },
-                                        { name: 'Jira', icon: Layout, color: isLight ? 'bg-sky-100/50' : 'bg-blue-500/20', logo: '/jira.png' }
-                                    ].map((app) => (
+                                        {
+                                            name: 'ServiceNow',
+                                            icon: Activity,
+                                            color: isLight ? 'bg-green-100/50' : 'bg-green-600/20',
+                                            logo: '/servicenow_logo.png',
+                                            connected: snConnected,
+                                            onConnect: onConnectSN,
+                                            onDisconnect: onDisconnectSN,
+                                            locked: false
+                                        },
+                                        {
+                                            name: 'SharePoint',
+                                            icon: Globe,
+                                            color: isLight ? 'bg-teal-100/50' : 'bg-teal-600/20',
+                                            logo: '/sharepoint.png',
+                                            connected: true, // Always true for now based on base setup
+                                            locked: false
+                                        },
+                                        {
+                                            name: 'Jira',
+                                            icon: Layout,
+                                            color: isLight ? 'bg-sky-100/50' : 'bg-blue-500/20',
+                                            logo: '/jira.png',
+                                            connected: jiraConnected,
+                                            onConnect: onConnectJira,
+                                            onDisconnect: onDisconnectJira,
+                                            locked: false,
+                                            badge: 'Preview'
+                                        },
+                                        {
+                                            name: 'Salesforce',
+                                            icon: Globe,
+                                            color: isLight ? 'bg-blue-100/50' : 'bg-blue-600/20',
+                                            logo: '/salesforce.png',
+                                            connected: false,
+                                            locked: true
+                                        },
+                                        {
+                                            name: 'Workday',
+                                            icon: Box,
+                                            color: isLight ? 'bg-blue-100/50' : 'bg-blue-600/20',
+                                            logo: '/workday.png',
+                                            connected: false,
+                                            locked: true
+                                        }
+                                    ].map((app: any) => (
                                         <div key={app.name} className={cn(
-                                            "border rounded-xl p-4 flex items-center justify-between group transition-all duration-300 hover:scale-[1.02]",
-                                            isLight ? "bg-black/5 border-black/10 hover:bg-white hover:shadow-xl hover:shadow-black/5" : "bg-white/5 border-white/10 hover:bg-white/[0.08] hover:shadow-xl hover:shadow-black/20"
+                                            "border rounded-xl p-4 flex items-center justify-between group transition-all duration-300",
+                                            isLight ? "bg-black/5 border-black/10 hover:bg-white hover:shadow-lg" : "bg-white/5 border-white/10 hover:bg-white/[0.08] hover:shadow-lg"
                                         )}>
-                                            <div className="flex items-center gap-3">
-                                                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden p-2.5 transition-transform group-hover:scale-110", app.color)}>
+                                            <div className="flex items-center gap-4">
+                                                <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden p-2.5 transition-transform group-hover:scale-105", app.color)}>
                                                     <img src={app.logo} alt={app.name} className="w-full h-full object-contain filter drop-shadow-sm" />
                                                 </div>
                                                 <div>
-                                                    <div className={cn("text-[13px] font-bold tracking-tight", isLight ? "text-black" : "text-white")}>{app.name}</div>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className={cn("text-[14px] font-bold tracking-tight", isLight ? "text-black" : "text-white")}>{app.name}</div>
+                                                        {app.badge && (
+                                                            <span className={cn(
+                                                                "px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest leading-none border",
+                                                                isLight ? "bg-amber-500/10 text-amber-600 border-amber-500/20" : "bg-amber-500/10 text-amber-500 border-white/10"
+                                                            )}>
+                                                                {app.badge}
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <div className={cn("text-[10px] font-bold uppercase tracking-widest mt-0.5",
-                                                        (app.name === 'ServiceNow' || app.name === 'SharePoint')
+                                                        app.connected
                                                             ? "text-green-500"
                                                             : (isLight ? "text-black/40" : "text-white/40")
                                                     )}>
-                                                        {(app.name === 'ServiceNow' || app.name === 'SharePoint') ? 'Connected' : 'Coming Soon'}
+                                                        {app.locked ? 'Coming Soon' : (app.connected ? 'Connected' : 'Available')}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className={cn("px-2.5 py-1 rounded-lg text-[9px] uppercase font-black tracking-widest border transition-all",
-                                                (app.name === 'ServiceNow' || app.name === 'SharePoint')
-                                                    ? "bg-green-500/10 text-green-500 border-green-500/20"
-                                                    : (isLight ? "bg-black/5 text-black/20 border-black/5" : "bg-white/5 text-white/10 border-white/5")
-                                            )}>
-                                                {(app.name === 'ServiceNow' || app.name === 'SharePoint') ? 'Active' : "Locked"}
+                                            <div className="flex items-center gap-3">
+                                                <div className={cn("px-2.5 py-1 rounded-lg text-[9px] uppercase font-black tracking-widest border transition-all",
+                                                    app.connected
+                                                        ? "bg-green-500/10 text-green-500 border-green-500/20"
+                                                        : (isLight ? "bg-black/5 text-black/20 border-black/5" : "bg-white/5 text-white/10 border-white/5")
+                                                )}>
+                                                    {app.locked ? "Locked" : (app.connected ? 'Active' : "Offline")}
+                                                </div>
+
+                                                {!app.locked && (
+                                                    app.connected ? (
+                                                        app.onDisconnect && (
+                                                            <button
+                                                                onClick={app.onDisconnect}
+                                                                className="text-[11px] font-bold text-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg transition-all border border-red-500/20 hover:border-red-500/40 hover:bg-red-500/5"
+                                                            >
+                                                                Disconnect
+                                                            </button>
+                                                        )
+                                                    ) : (
+                                                        app.onConnect && (
+                                                            <button
+                                                                onClick={app.onConnect}
+                                                                className="text-[11px] font-bold text-white bg-[#29BDAB] hover:bg-[#22A696] px-4 py-1.5 rounded-lg transition-all shadow-sm"
+                                                            >
+                                                                Connect
+                                                            </button>
+                                                        )
+                                                    )
+                                                )}
                                             </div>
                                         </div>
                                     ))}
