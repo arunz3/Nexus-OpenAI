@@ -25,7 +25,7 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate, userName =
     };
 
     const handleEmail = () => {
-        const subject = encodeURIComponent("Powerede GenAI Response");
+        const subject = encodeURIComponent("Nexus AI Response");
         const body = encodeURIComponent(msg.content);
         window.location.href = `mailto:?subject=${subject}&body=${body}`;
         setShowMenu(false);
@@ -48,7 +48,7 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate, userName =
                 {/* Avatar */}
                 <div className={cn(
                     "w-9 h-9 flex items-center justify-center shrink-0 mt-0.5 shadow-sm transition-all duration-300 overflow-hidden",
-                    isBot ? "bg-[#121820] dark:bg-zinc-800 rounded-xl text-[#29BDAB] shadow-lg shadow-black/5" : "bg-zinc-200 dark:bg-zinc-800 rounded-full"
+                    isBot ? "bg-[#121820] dark:bg-zinc-800 rounded-xl text-[#D25353] shadow-lg shadow-black/5" : "bg-zinc-200 dark:bg-zinc-800 rounded-full"
                 )}>
                     {isBot ? (
                         <BotMessageSquare className="w-5 h-5 active:scale-95 transition-transform" />
@@ -66,7 +66,7 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate, userName =
                         </div>
                     </div>
 
-                    <div className="prose prose-zinc dark:prose-invert max-w-none text-[var(--text-color)] leading-loose text-[15.5px] font-medium selection:bg-[#29BDAB]/20">
+                    <div className="prose prose-zinc dark:prose-invert max-w-none text-[var(--text-color)] leading-loose text-[15.5px] font-medium selection:bg-[#D25353]/20">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {msg.content}
                         </ReactMarkdown>
@@ -103,10 +103,10 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate, userName =
                                             "text-[10px] font-bold tracking-wide uppercase px-3 py-2 rounded-xl border max-w-[280px] truncate shadow-sm transition-all active:scale-95 flex items-center gap-2",
                                             isServiceNow
                                                 ? "bg-green-500/5 text-green-600 border-green-500/20 hover:border-green-500/40"
-                                                : "bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[#29BDAB] border-[var(--border-color)] hover:border-[#29BDAB]/30"
+                                                : "bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[#D25353] border-[var(--border-color)] hover:border-[#D25353]/30"
                                         )}
                                     >
-                                        <div className={cn("w-1.5 h-1.5 rounded-full animate-pulse", isServiceNow ? "bg-green-500" : "bg-[#29BDAB]")} />
+                                        <div className={cn("w-1.5 h-1.5 rounded-full animate-pulse", isServiceNow ? "bg-green-500" : "bg-[#D25353]")} />
                                         SOURCE: {label}
                                     </a>
                                 );
@@ -121,7 +121,7 @@ export function MessageItem({ msg, modelName, onExport, onRegenerate, userName =
                                 className="p-2 hover:bg-[var(--hover-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-color)] transition-all flex items-center gap-1.5"
                                 title="Copy message"
                             >
-                                {copied ? <Check className="w-4 h-4 text-[#29BDAB]" /> : <Copy className="w-4 h-4" />}
+                                {copied ? <Check className="w-4 h-4 text-[#D25353]" /> : <Copy className="w-4 h-4" />}
                             </button>
 
                             <button

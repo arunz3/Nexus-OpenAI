@@ -201,7 +201,7 @@ export function ToolsModal({
                 {/* Search & Filter */}
                 <div className="px-10 py-6 flex items-center gap-4">
                     <div className={cn(
-                        "flex-1 h-12 rounded-xl flex items-center px-4 gap-3 border transition-all focus-within:ring-2 focus-within:ring-[#29BDAB]/20",
+                        "flex-1 h-12 rounded-xl flex items-center px-4 gap-3 border transition-all focus-within:ring-2 focus-within:ring-[#D25353]/20",
                         isLight ? "bg-white border-black/10" : "bg-[#171717] border-white/10"
                     )}>
                         <Search className="w-5 h-5 opacity-40" />
@@ -220,7 +220,7 @@ export function ToolsModal({
                                 className={cn(
                                     "px-4 py-3 rounded-xl text-sm font-bold transition-all border",
                                     activeFilter === filter
-                                        ? "bg-[#29BDAB] text-white border-[#29BDAB] shadow-lg shadow-[#29BDAB]/20"
+                                        ? "bg-[#D25353] text-white border-[#D25353] shadow-lg shadow-[#D25353]/20"
                                         : (isLight ? "bg-white border-black/10 hover:bg-black/5" : "bg-[#171717] border-white/10 hover:bg-white/5")
                                 )}
                             >

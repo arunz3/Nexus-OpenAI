@@ -16,3 +16,6 @@ node_modules/
 .vs/
 .vscode/
 __pycache__/
+
+#History
+history_store.json

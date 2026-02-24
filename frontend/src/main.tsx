@@ -3,13 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App.tsx'
-
-import { PublicClientApplication } from '@azure/msal-browser';
-import { MsalProvider } from '@azure/msal-react';
-import { msalConfig } from './lib/authConfig';
-
-const msalInstance = new PublicClientApplication(msalConfig);
-
 import React from 'react';
 
 // Simple Error Boundary Component
@@ -51,40 +44,17 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 
 const queryClient = new QueryClient();
 
-async function startApp() {
+function startApp() {
   try {
     const rootElement = document.getElementById('root');
     if (!rootElement) throw new Error("Root element not found");
 
-    // Show initial loading state
-    rootElement.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;">Initializing authentication...</div>';
-
-    await msalInstance.initialize();
-
-    // Handle redirect promise
-    const tokenResponse = await msalInstance.handleRedirectPromise();
-    if (tokenResponse) {
-      console.log("Redirect token processed");
-      msalInstance.setActiveAccount(tokenResponse.account);
-    } else {
-      // If no token in response, check if we have active account
-      const account = msalInstance.getActiveAccount();
-      if (!account) {
-        const accounts = msalInstance.getAllAccounts();
-        if (accounts.length > 0) {
-          msalInstance.setActiveAccount(accounts[0]);
-        }
-      }
-    }
-
     createRoot(rootElement).render(
       <StrictMode>
         <ErrorBoundary>
-          <MsalProvider instance={msalInstance}>
-            <QueryClientProvider client={queryClient}>
-              <App />
-            </QueryClientProvider>
-          </MsalProvider>
+          <QueryClientProvider client={queryClient}>
+            <App />
+          </QueryClientProvider>
         </ErrorBoundary>
       </StrictMode>
     );

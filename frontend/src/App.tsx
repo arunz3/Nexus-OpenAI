@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { InteractionStatus } from "@azure/msal-browser";
-import { LoginPage } from './components/LoginPage';
 import { Sidebar } from './components/Sidebar';
 import { ChatArea } from './components/ChatArea';
 import { SettingsModal } from './components/SettingsModal';
@@ -29,7 +26,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
 
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [siteUrls, setSiteUrls] = useState<string[]>(['https://powerede.sharepoint.com/sites/AI-SharePoint_POC/SitePages/Home(1).aspx']);
+  const [siteUrls, setSiteUrls] = useState<string[]>(['https://your-company.sharepoint.com/sites/your-site']);
 
   // ServiceNow Auth State
   const [snAuth, setSnAuth] = useState<SNAuth | null>(() => {
@@ -198,7 +195,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
     const a = document.createElement('a');
     a.href = url;
     const date = new Date().toISOString().split('T')[0];
-    a.download = `Powerede-GenAI-Export-${date}.txt`;
+    a.download = `Nexus-AI-Export-${date}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -212,22 +209,6 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
   };
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
-
-  const { instance, inProgress } = useMsal();
-  const isAuthenticated = useIsAuthenticated();
-
-  // If MSAL is still initializing, don't show the login page yet to prevent flickering
-  if (inProgress !== InteractionStatus.None) {
-    return (
-      <div className="h-screen w-full flex items-center justify-center bg-[var(--bg-color)] text-[var(--text-color)]">
-        <div className="animate-pulse font-medium text-sm tracking-widest uppercase opacity-40">Verifying session...</div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <LoginPage theme={theme} />;
-  }
 
   return (
     <div className="flex h-screen bg-[var(--bg-color)] text-[var(--text-color)] font-sans overflow-hidden transition-colors duration-300 relative">
@@ -268,7 +249,7 @@ function MainLayout({ theme, setTheme }: MainLayoutProps) {
         onRegenerate={handleRegenerate}
         onConnectSN={() => setIsToolsModalOpen(true)}
         isLight={theme === 'light'}
-        userName={instance.getActiveAccount()?.name || 'User'}
+        userName={'User'}
       />
 
       <SettingsModal

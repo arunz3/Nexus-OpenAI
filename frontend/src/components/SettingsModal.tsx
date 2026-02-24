@@ -2,8 +2,7 @@ import { X, Database, Globe, Plus, Trash2, RefreshCw, Bell, User, Clock, Setting
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 import { useLanguage, LANGUAGES, type Language } from '../lib/LanguageContext';
-import { useMsal } from "@azure/msal-react";
-import { loginRequest } from "../lib/authConfig";
+
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -45,7 +44,7 @@ function CustomDropdown({
                 onBlur={() => setTimeout(() => setIsOpen(false), 200)}
                 className={cn(
                     "inline-flex items-center justify-between shadow-sm font-medium leading-5 rounded-lg text-[13px] px-4 py-2 focus:outline-none min-w-[140px] transition-all",
-                    "text-white bg-[#29BDAB] hover:bg-[#22A696] border border-transparent"
+                    "text-white bg-[#D25353] hover:bg-[#BF4C4C] border border-transparent"
                 )}
                 type="button"
             >
@@ -118,27 +117,6 @@ export function SettingsModal({
     const [userName, setUserName] = useState('Arun');
     const [showKnowledge, setShowKnowledge] = useState(false);
 
-    const { instance } = useMsal();
-    const activeAccount = instance.getActiveAccount();
-    const isAuthenticated = !!activeAccount;
-
-    useEffect(() => {
-        if (activeAccount?.name) {
-            setUserName(activeAccount.name);
-        }
-    }, [activeAccount]);
-
-    const handleLogin = () => {
-        instance.loginRedirect(loginRequest).catch(e => {
-            console.error(e);
-        });
-    };
-
-    const handleLogout = () => {
-        instance.logoutRedirect({
-            postLogoutRedirectUri: "/",
-        });
-    };
 
     const { language, setLanguage, t } = useLanguage();
 
@@ -331,7 +309,7 @@ export function SettingsModal({
                                         {
                                             name: 'SharePoint',
                                             icon: Globe,
-                                            color: isLight ? 'bg-teal-100/50' : 'bg-teal-600/20',
+                                            color: isLight ? 'bg-[#D25353]/10' : 'bg-[#D25353]/20',
                                             logo: '/sharepoint.png',
                                             connected: true, // Always true for now based on base setup
                                             locked: false
@@ -416,7 +394,7 @@ export function SettingsModal({
                                                         app.onConnect && (
                                                             <button
                                                                 onClick={app.onConnect}
-                                                                className="text-[11px] font-bold text-white bg-[#29BDAB] hover:bg-[#22A696] px-4 py-1.5 rounded-lg transition-all shadow-sm"
+                                                                className="text-[11px] font-bold text-white bg-[#D25353] hover:bg-[#BF4C4C] px-4 py-1.5 rounded-lg transition-all shadow-sm"
                                                             >
                                                                 Connect
                                                             </button>
@@ -498,7 +476,7 @@ export function SettingsModal({
                                     <div className="space-y-6 w-full max-w-[480px] min-w-0 pb-4">
                                         <div className="flex items-center justify-between gap-4 w-full min-w-0">
                                             <div className={cn("text-[13px] font-medium truncate flex-1", isLight ? "text-black" : "text-white")}>SharePoint Indexing</div>
-                                            <span className="text-[10px] bg-[#29BDAB]/10 text-[#29BDAB] px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0">{localUrls.length} Active</span>
+                                            <span className="text-[10px] bg-[#D25353]/10 text-[#D25353] px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0">{localUrls.length} Active</span>
                                         </div>
 
                                         <div className="space-y-2 max-h-[220px] overflow-y-auto scrollbar-none w-full min-w-0">
@@ -513,7 +491,7 @@ export function SettingsModal({
                                                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                                         <button
                                                             onClick={() => onSyncSite(url)}
-                                                            className="p-2 text-[#29BDAB] hover:bg-[#29BDAB]/10 rounded-lg transition-all"
+                                                            className="p-2 text-[#D25353] hover:bg-[#D25353]/10 rounded-lg transition-all"
                                                             title="Sync Now"
                                                         >
                                                             <RefreshCw className="w-4 h-4" />
@@ -541,7 +519,7 @@ export function SettingsModal({
                                                 placeholder="Add new SharePoint URL..."
                                                 className={cn(
                                                     "flex-1 min-w-0 border rounded-xl px-4 py-3 text-[13px] outline-none transition-all placeholder:text-opacity-20",
-                                                    isLight ? "bg-black/5 border-black/10 text-black focus:border-[#29BDAB]/50" : "bg-white/5 border-white/10 text-white focus:border-[#29BDAB]/50"
+                                                    isLight ? "bg-black/5 border-black/10 text-black focus:border-[#D25353]/50" : "bg-white/5 border-white/10 text-white focus:border-[#D25353]/50"
                                                 )}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter' && newUrl) {
@@ -557,7 +535,7 @@ export function SettingsModal({
                                                         setNewUrl('');
                                                     }
                                                 }}
-                                                className="w-12 h-12 flex items-center justify-center bg-[#29BDAB] text-white rounded-xl hover:bg-[#22A696] transition-colors shrink-0"
+                                                className="w-12 h-12 flex items-center justify-center bg-[#D25353] text-white rounded-xl hover:bg-[#BF4C4C] transition-colors shrink-0"
                                             >
                                                 <Plus className="w-5 h-5" />
                                             </button>
@@ -569,7 +547,7 @@ export function SettingsModal({
                                                     onSaveSiteUrls(localUrls);
                                                     setShowKnowledge(false);
                                                 }}
-                                                className="bg-[#29BDAB] text-white px-8 py-2.5 rounded-xl text-[13px] font-semibold hover:bg-[#22A696] transition-all active:scale-95 whitespace-nowrap shadow-sm hover:shadow-md"
+                                                className="bg-[#D25353] text-white px-8 py-2.5 rounded-xl text-[13px] font-semibold hover:bg-[#BF4C4C] transition-all active:scale-95 whitespace-nowrap shadow-sm hover:shadow-md"
                                             >
                                                 Save Sources
                                             </button>
@@ -656,7 +634,7 @@ export function SettingsModal({
                                             onChange={(e) => setUserName(e.target.value)}
                                             className={cn(
                                                 "border rounded-lg px-3 py-1.5 text-[13px] outline-none transition-all text-right",
-                                                isLight ? "bg-black/5 border-black/10 text-black focus:border-[#29BDAB]/50" : "bg-white/5 border-white/10 text-white focus:border-[#29BDAB]/50"
+                                                isLight ? "bg-black/5 border-black/10 text-black focus:border-[#D25353]/50" : "bg-white/5 border-white/10 text-white focus:border-[#D25353]/50"
                                             )}
                                             placeholder="Enter your name"
                                         />
@@ -664,50 +642,20 @@ export function SettingsModal({
 
                                     <div className={cn("pt-4 border-t", isLight ? "border-black/5" : "border-white/5")}>
                                         <h3 className={cn("text-[15px] font-semibold mb-4", isLight ? "text-black" : "text-white")}>Integrations</h3>
-                                        {!isAuthenticated ? (
-                                            <button
-                                                onClick={handleLogin}
-                                                className={cn(
-                                                    "w-full flex items-center justify-center gap-3 py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98]",
-                                                    isLight ? "bg-black text-white hover:bg-black/90" : "bg-white text-black hover:bg-white/90"
-                                                )}
-                                            >
-                                                <svg className="w-5 h-5" viewBox="0 0 23 23">
-                                                    <path fill="#f25022" d="M1 1h10v10H1z" />
-                                                    <path fill="#7fba00" d="M12 1h10v10H12z" />
-                                                    <path fill="#00a4ef" d="M1 12h10v10H1z" />
-                                                    <path fill="#ffb900" d="M12 12h10v10H12z" />
-                                                </svg>
-                                                Sign in with Microsoft
-                                            </button>
-                                        ) : (
-                                            <div className="space-y-3">
-                                                <div className={cn("p-4 rounded-xl border flex items-center gap-3", isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/10")}>
-                                                    <div className="flex-1">
-                                                        <div className={cn("font-medium text-sm", isLight ? "text-black" : "text-white")}>{activeAccount?.name}</div>
-                                                        <div className={cn("text-xs truncate", isLight ? "text-black/60" : "text-white/60")}>{activeAccount?.username}</div>
+                                        <div className="space-y-3">
+                                            <div className={cn("p-4 rounded-xl border flex items-center gap-3", isLight ? "bg-black/5 border-black/10" : "bg-white/5 border-white/10")}>
+                                                <div className="flex-1">
+                                                    <div className={cn("font-medium text-sm", isLight ? "text-black" : "text-white")}>{userName}</div>
+                                                    <div className={cn("text-xs truncate", isLight ? "text-black/60" : "text-white/60")}>Local Account</div>
 
-                                                        {/* Metadata Lines */}
-                                                        <div className={cn("mt-1 text-xs", isLight ? "text-gray-500" : "text-gray-400")}>
-                                                            Connected via Microsoft Entra ID
-                                                        </div>
-                                                        <div className={cn("text-xs", isLight ? "text-gray-500" : "text-gray-400")}>
-                                                            Last authenticated: {new Date().toLocaleDateString()}
-                                                        </div>
+                                                    {/* Metadata Lines */}
+                                                    <div className={cn("mt-1 text-xs", isLight ? "text-gray-500" : "text-gray-400")}>
+                                                        Nexus AI Native Session
                                                     </div>
-                                                    <div className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded font-bold uppercase tracking-wider">Connected</div>
                                                 </div>
-                                                <button
-                                                    onClick={handleLogout}
-                                                    className={cn(
-                                                        "w-full py-2.5 rounded-xl font-semibold text-[13px] transition-all active:scale-[0.98] border",
-                                                        isLight ? "border-black/10 hover:bg-black/5 text-black" : "border-white/10 hover:bg-white/5 text-white"
-                                                    )}
-                                                >
-                                                    Sign Out
-                                                </button>
+                                                <div className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded font-bold uppercase tracking-wider">Active</div>
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
 
                                     <div className={cn("space-y-4 pb-4 pt-6 border-t", isLight ? "border-black/5" : "border-white/5")}>
@@ -723,7 +671,7 @@ export function SettingsModal({
                                                 <Box className={cn("w-6 h-6", isLight ? "text-black/40" : "text-white/60")} />
                                             </div>
                                             <div className="text-center">
-                                                <div className="text-lg font-semibold text-teal-600">Powerede AI Assistant</div>
+                                                <div className="text-lg font-semibold text-[#D25353]">Nexus AI Assistant</div>
                                                 <div className="text-sm text-gray-500 mt-1">
                                                     Enterprise Knowledge & Automation Engine
                                                 </div>

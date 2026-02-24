@@ -8,7 +8,7 @@ from datetime import datetime
 from services.sharepoint import sharepoint_service
 from core.config import settings
 
-app = FastAPI(title="Powerede GenAI Backend")
+app = FastAPI(title="Nexus AI Backend")
 
 print(f"LOADING CONFIG: Endpoint='{settings.AZURE_OPENAI_ENDPOINT}', Model='{settings.AZURE_OPENAI_CHAT_DEPLOYMENT}'")
 

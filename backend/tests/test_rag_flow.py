@@ -21,21 +21,21 @@ def test_rag_process_chat_success(mocker, mock_clients):
     
     # Mock Search Results
     mock_search_inst.search.return_value = [
-        {"content": "Powerede is a GenAI platform.", "source_url": "https://powerede.com", "title": "Intro"}
+        {"content": "Nexus is a GenAI platform.", "source_url": "https://nexus.com", "title": "Intro"}
     ]
     
     # Mock Chat Completion
     mock_chat_res = mocker.Mock()
-    mock_chat_res.choices = [mocker.Mock(message=mocker.Mock(content="Powerede is a GenAI platform."))]
+    mock_chat_res.choices = [mocker.Mock(message=mocker.Mock(content="Nexus is a GenAI platform."))]
     mock_oa_inst.chat.completions.create.return_value = mock_chat_res
     
     # Execute
     rag = RagService()
-    response = rag.process_chat("What is Powerede?", "session-123", temporary=True)
+    response = rag.process_chat("What is Nexus?", "session-123", temporary=True)
     
     # Verify
-    assert response.answer == "Powerede is a GenAI platform."
-    assert "https://powerede.com" in response.citations
+    assert response.answer == "Nexus is a GenAI platform."
+    assert "https://nexus.com" in response.citations
     assert mock_search_inst.search.called
 
 def test_rag_process_chat_no_search(mocker, mock_clients):

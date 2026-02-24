@@ -14,13 +14,14 @@ describe('ChatArea Component', () => {
         isTemporary: false,
         onToggleTemporary: vi.fn(),
         onExport: vi.fn(),
-        onRegenerate: vi.fn()
+        onRegenerate: vi.fn(),
+        isLight: true
     };
 
     it('renders empty state correctly', () => {
         render(<ChatArea {...defaultProps} />);
-        expect(screen.getByText(/Powerede GenAI/i)).toBeInTheDocument();
-        expect(screen.getByPlaceholderText(/Ask Powerede anything/i)).toBeInTheDocument();
+        expect(screen.getByText(/Nexus AI/i)).toBeInTheDocument();
+        expect(screen.getByPlaceholderText(/Ask Nexus AI anything/i)).toBeInTheDocument();
     });
 
     it('shows "Temp Chat" status when isTemporary is true', () => {

@@ -16,9 +16,9 @@ describe('MessageItem Component', () => {
     });
 
     it('renders user message content correctly', () => {
-        const userMsg: ChatMessage = { role: 'user', content: 'What is Powerede?' };
+        const userMsg: ChatMessage = { role: 'user', content: 'What is Nexus?' };
         render(<MessageItem msg={userMsg} modelName="Test-Model" />);
-        expect(screen.getByText(/What is Powerede\?/i)).toBeInTheDocument();
+        expect(screen.getByText(/What is Nexus\?/i)).toBeInTheDocument();
         expect(screen.getByText(/USER • YOU/i)).toBeInTheDocument();
     });
 

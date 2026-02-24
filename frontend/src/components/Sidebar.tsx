@@ -7,13 +7,11 @@ import {
     X,
     PanelLeftClose,
     Archive,
-    LogOut,
     ChevronUp
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { SessionSummary } from '../api';
 import { useLanguage } from '../lib/LanguageContext';
-import { useMsal } from "@azure/msal-react";
 
 interface SidebarProps {
     sessions: SessionSummary[];
@@ -44,13 +42,11 @@ export function Sidebar({
     const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
     const { t } = useLanguage();
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-    const { instance } = useMsal();
-    const activeAccount = instance.getActiveAccount();
 
     const [userName, setUserName] = useState(() =>
-        activeAccount?.name || localStorage.getItem('user_display_name') || t('you')
+        localStorage.getItem('user_display_name') || t('you')
     );
-    const userEmail = activeAccount?.username || '';
+    const userEmail = 'user@nexusai.local';
 
     // Listen for profile updates
     useState(() => {
@@ -108,11 +104,12 @@ export function Sidebar({
                 {/* Header / Logo Area */}
                 <div className="p-5 flex items-center justify-between">
                     <div className="flex flex-col gap-1">
-                        <img
-                            src={isLight ? "/logo-light.png" : "/logo-dark.png"}
-                            alt="Powerede"
-                            className="h-8 w-auto object-contain"
-                        />
+                        <div className="flex items-center gap-1.5 px-0.5">
+                            <div className="w-6 h-6 bg-[#D25353] rounded-lg flex items-center justify-center shadow-lg shadow-[#D25353]/20">
+                                <span className="text-white font-black text-[14px]">N</span>
+                            </div>
+                            <span className={cn("text-[18px] font-black tracking-tighter", isLight ? "text-black" : "text-white")}>Nexus <span className="text-[#D25353]">AI</span></span>
+                        </div>
                         <span className="text-[10px] font-bold text-[var(--text-secondary)] tracking-widest uppercase ml-0.5 opacity-60">{t('genai_assistant')}</span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -136,7 +133,7 @@ export function Sidebar({
                 <div className="px-3 pb-3">
                     <button
                         onClick={onNewChat}
-                        className="w-full h-11 bg-[#29BDAB] hover:bg-[#25aa9a] text-white rounded-xl shadow-lg shadow-[#29BDAB]/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] group relative overflow-hidden"
+                        className="w-full h-11 bg-[#D25353] hover:bg-[#BF4C4C] text-white rounded-xl shadow-lg shadow-[#D25353]/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] group relative overflow-hidden"
                     >
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-in-out -translate-x-full" />
                         <Plus className="w-4 h-4 font-bold" />
@@ -147,12 +144,12 @@ export function Sidebar({
                 {/* Search */}
                 <div className="px-3 pb-4">
                     <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-secondary)] group-focus-within:text-[#29BDAB] transition-colors" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-secondary)] group-focus-within:text-[#D25353] transition-colors" />
                         <input
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder={t('search')}
-                            className="w-full bg-[var(--input-bg)] h-9 pl-9 pr-3 rounded-xl border border-[var(--border-color)] text-[var(--text-color)] text-xs font-medium placeholder:text-[var(--text-secondary)] outline-none focus:border-[#29BDAB]/50 focus:bg-[var(--input-focus-bg)] transition-all"
+                            className="w-full bg-[var(--input-bg)] h-9 pl-9 pr-3 rounded-xl border border-[var(--border-color)] text-[var(--text-color)] text-xs font-medium placeholder:text-[var(--text-secondary)] outline-none focus:border-[#D25353]/50 focus:bg-[var(--input-focus-bg)] transition-all"
                         />
                     </div>
                 </div>
@@ -258,31 +255,15 @@ export function Sidebar({
                                     <span>Archive All Chats</span>
                                 </button>
                             </div>
-                            <div className="p-1 border-t border-[var(--border-color)]">
-                                <button
-                                    onClick={() => {
-                                        if (confirm("Are you sure you want to sign out?")) {
-                                            instance.logoutRedirect({
-                                                postLogoutRedirectUri: "/",
-                                            });
-                                        }
-                                        setIsProfileMenuOpen(false);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
-                                >
-                                    <LogOut className="w-4 h-4" />
-                                    <span>Sign Out</span>
-                                </button>
-                            </div>
                         </div>
                     )}
 
                     {/* User Profile Button */}
                     <button
                         onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                        className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all duration-300 border border-transparent hover:border-[#29BDAB]/30 hover:shadow-[0_0_20px_rgba(41,189,171,0.15)] group"
+                        className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--hover-bg)] transition-all duration-300 border border-transparent hover:border-[#D25353]/30 hover:shadow-[0_0_20px_rgba(210,83,83,0.15)] group"
                     >
-                        <div className="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-zinc-200 dark:bg-zinc-800 rounded-full shrink-0 ring-1 ring-black/5 dark:ring-white/10 shadow-sm transition-all duration-300 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700 group-hover:shadow-[0_0_15px_rgba(41,189,171,0.4)] group-hover:scale-105">
+                        <div className="relative inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-zinc-200 dark:bg-zinc-800 rounded-full shrink-0 ring-1 ring-black/5 dark:ring-white/10 shadow-sm transition-all duration-300 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-700 group-hover:shadow-[0_0_15px_rgba(210,83,83,0.4)] group-hover:scale-105">
                             <span className="font-bold text-zinc-700 dark:text-zinc-200 text-sm tracking-tight">{getInitials(userName)}</span>
                         </div>
                         <div className="flex-1 text-left min-w-0">

@@ -168,8 +168,7 @@ export function ChatArea({
                 )}
 
                 <div className="flex items-center gap-2 text-[var(--text-color)] text-xs font-bold py-2.5 px-4 bg-[var(--sidebar-bg)] border border-[var(--border-color)] rounded-2xl shadow-sm">
-                    <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${isTemporary ? 'bg-zinc-500' : 'bg-[#29BDAB]'}`} />
-                    <span className="uppercase tracking-widest">{isTemporary ? 'Temp Chat' : 'Powerede GenAI'}</span>
+                    <span className="uppercase tracking-widest">{isTemporary ? 'Temp Chat' : 'Nexus AI'}</span>
                 </div>
             </div>
 
@@ -209,12 +208,12 @@ export function ChatArea({
                                                 e.stopPropagation();
                                                 handleClearNotifications();
                                             }}
-                                            className="text-[9px] font-black text-[#29BDAB] hover:text-[#22A696] uppercase tracking-widest transition-colors mr-2"
+                                            className="text-[9px] font-black text-[#D25353] hover:text-[#BF4C4C] uppercase tracking-widest transition-colors mr-2"
                                         >
                                             Clear All
                                         </button>
                                     )}
-                                    <span className="px-2 py-0.5 rounded-full bg-[#29BDAB] text-[8px] font-black text-white uppercase">
+                                    <span className="px-2 py-0.5 rounded-full bg-[#D25353] text-[8px] font-black text-white uppercase">
                                         {notifications.filter(n => n.unread).length} New
                                     </span>
                                 </div>
@@ -232,7 +231,7 @@ export function ChatArea({
                                                 <div className={cn(
                                                     "absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 flex items-center justify-center",
                                                     isLight ? "border-white" : "border-[#1C1C1E]",
-                                                    n.type === 'message' ? "bg-teal-500" : (n.type === 'incident' ? "bg-green-500" : "bg-zinc-500")
+                                                    n.type === 'message' ? "bg-[#D25353]" : (n.type === 'incident' ? "bg-green-500" : "bg-zinc-500")
                                                 )}>
                                                     {n.type === 'message' ? <Mail className="w-2.5 h-2.5 text-white" /> : (n.type === 'incident' ? <Activity className="w-2.5 h-2.5 text-white" /> : <Users className="w-2.5 h-2.5 text-white" />)}
                                                 </div>
@@ -242,7 +241,7 @@ export function ChatArea({
                                                     <span className="font-bold">{n.user}</span> {n.type === 'message' ? 'sent a message' : (n.type === 'incident' ? 'created an incident' : 'started following you')}:
                                                     <span className="opacity-60 block mt-0.5 italic">"{n.message}"</span>
                                                 </div>
-                                                <div className="text-[9px] font-bold text-[#29BDAB] mt-2 uppercase tracking-tighter opacity-70">{n.time}</div>
+                                                <div className="text-[9px] font-bold text-[#D25353] mt-2 uppercase tracking-tighter opacity-70">{n.time}</div>
                                             </div>
                                         </div>
                                     ))
@@ -301,16 +300,14 @@ export function ChatArea({
                     <div className="h-full flex flex-col items-center pt-20 sm:pt-32 md:pt-40 p-6 sm:p-10">
                         {/* Hero Section */}
                         <div className="mb-10 flex flex-col items-center animate-in fade-in slide-in-from-top-4 duration-1000">
-                            <div className="relative mb-3">
-                                <img
-                                    src={isLight ? "/logo-light.png" : "/logo-dark.png"}
-                                    alt="Powerede"
-                                    className="h-12 w-auto object-contain"
-                                />
-                                <div className="absolute -top-2 -right-6 px-1.5 py-0.5 bg-[#29BDAB] text-[6px] font-black text-white rounded-full tracking-tighter shadow-sm">GenAI</div>
+                            <div className="flex flex-col items-center gap-2 mb-2">
+                                <div className="w-16 h-16 bg-[#D25353] rounded-2xl flex items-center justify-center shadow-xl shadow-[#D25353]/20 animate-in zoom-in-95 duration-500">
+                                    <span className="text-white font-black text-[32px]">N</span>
+                                </div>
+                                <span className={cn("text-[28px] font-black tracking-tighter", isLight ? "text-black" : "text-white")}>Nexus <span className="text-[#D25353]">AI</span></span>
                             </div>
                             <h1 className="text-[var(--text-color)] opacity-40 text-[8px] font-bold tracking-[0.5em] uppercase text-center max-w-xs cursor-default">
-                                Powerede GenAI
+                                Nexus AI
                             </h1>
                         </div>
 
@@ -334,10 +331,10 @@ export function ChatArea({
                                 <button
                                     key={i}
                                     onClick={() => setQuery(s.label + ": " + s.sub)}
-                                    className="text-left bg-[var(--input-bg)]/40 border border-[var(--border-color)] hover:border-[#29BDAB]/40 rounded-2xl p-4 transition-all group hover:bg-[var(--hover-bg)] shadow-sm"
+                                    className="text-left bg-[var(--input-bg)]/40 border border-[var(--border-color)] hover:border-[#D25353]/40 rounded-2xl p-4 transition-all group hover:bg-[var(--hover-bg)] shadow-sm"
                                 >
                                     <div className="flex items-center gap-3 mb-1.5">
-                                        <div className="w-7 h-7 bg-[#29BDAB]/5 rounded-lg flex items-center justify-center group-hover:bg-[#29BDAB] group-hover:text-white transition-all text-[#29BDAB]">
+                                        <div className="w-7 h-7 bg-[#D25353]/5 rounded-lg flex items-center justify-center group-hover:bg-[#D25353] group-hover:text-white transition-all text-[#D25353]">
                                             <s.icon className="w-3.5 h-3.5" />
                                         </div>
                                         <div className="text-[var(--text-color)] font-bold text-xs transition-colors">{s.label}</div>
@@ -353,7 +350,7 @@ export function ChatArea({
                             <MessageItem
                                 key={i}
                                 msg={msg}
-                                modelName="Powerede-Vision"
+                                modelName="Nexus-Vision"
                                 onExport={onExport}
                                 onRegenerate={onRegenerate}
                                 userName={userName}
@@ -363,18 +360,18 @@ export function ChatArea({
                         {loading && (
                             <div className="w-full py-10">
                                 <div className="max-w-4xl mx-auto px-4 md:px-6 flex items-start gap-4 md:gap-5">
-                                    <div className="w-10 h-10 rounded-xl bg-[#29BDAB]/90 text-white flex items-center justify-center shrink-0 shadow-lg shadow-[#29BDAB]/10 relative overflow-hidden group">
+                                    <div className="w-10 h-10 rounded-xl bg-[#D25353]/90 text-white flex items-center justify-center shrink-0 shadow-lg shadow-[#D25353]/10 relative overflow-hidden group">
                                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     </div>
 
                                     <div className="flex flex-col gap-3 mt-0.5">
-                                        <div className="text-[10px] sm:text-[11px] font-black text-[#29BDAB] uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2">
+                                        <div className="text-[10px] sm:text-[11px] font-black text-[#D25353] uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2">
                                             <span className="opacity-80">Thinking</span>
                                             <span className="flex gap-1">
-                                                <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.3s]" />
-                                                <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce [animation-delay:-0.15s]" />
-                                                <span className="w-1 h-1 rounded-full bg-[#29BDAB] animate-bounce" />
+                                                <span className="w-1 h-1 rounded-full bg-[#D25353] animate-bounce [animation-delay:-0.3s]" />
+                                                <span className="w-1 h-1 rounded-full bg-[#D25353] animate-bounce [animation-delay:-0.15s]" />
+                                                <span className="w-1 h-1 rounded-full bg-[#D25353] animate-bounce" />
                                             </span>
                                         </div>
 

@@ -324,7 +324,7 @@ class RagService:
         # 3. Generate Answer (with Tool Support)
         # 3. Generate Answer (with Tool Support)
         system_prompt = (
-            f"You are a helpful Powerede GenAI Assistant. "
+            f"You are a helpful Nexus AI Assistant. "
             f"You MUST respond in the following language: {language}. "
             "Use the provided context to answer the user's question. "
             "You can also perform ServiceNow operations using your tools if the user requests them.\n"
@@ -506,7 +506,7 @@ class RagService:
 
         # 3. Generate Answer
         system_prompt = (
-            "You are a helpful Powerede GenAI Assistant. "
+            "You are a helpful Nexus AI Assistant. "
             "Use the provided context (prioritizing the uploaded file) to answer the user's question. "
             "If the answer is unknown, say so."
         )

@@ -190,7 +190,7 @@ export function ChatInput({
                 {/* Selected File Preview */}
                 {selectedFile && (
                     <div className="flex items-center gap-2 mb-2 bg-[var(--bg-color)]/50 p-1.5 rounded-lg border border-[var(--border-color)] w-max max-w-full group animate-in slide-in-from-bottom-2">
-                        <FileText className="w-3.5 h-3.5 text-[#29BDAB]" />
+                        <FileText className="w-3.5 h-3.5 text-[#D25353]" />
                         <span className="text-[10px] font-bold truncate max-w-[150px]">{selectedFile.name}</span>
                         <button
                             onClick={() => onFileUpload(null)}
@@ -206,7 +206,7 @@ export function ChatInput({
                     value={query}
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
-                    placeholder="Ask Powerede anything..."
+                    placeholder="Ask Nexus AI anything..."
                     className="w-full bg-transparent text-[var(--text-color)] placeholder:text-[var(--text-secondary)] text-sm px-2.5 py-1 outline-none resize-none max-h-[150px] font-medium"
                     rows={1}
                 />
@@ -251,7 +251,7 @@ export function ChatInput({
                                         : "text-[var(--text-secondary)] hover:text-[var(--text-color)] hover:bg-[var(--hover-bg)]"
                                 )}
                             >
-                                <span className={cn("tracking-tight group-hover:text-[var(--text-color)]", selectedModel === '4o-mini' && "text-teal-600 dark:text-teal-400")}>
+                                <span className={cn("tracking-tight group-hover:text-[var(--text-color)]", selectedModel === '4o-mini' && "text-[#D25353] dark:text-[#E07A7A]")}>
                                     {selectedModel}
                                 </span>
                                 <ChevronDown className={cn("w-3 h-3 opacity-50 transition-transform duration-200", isModelMenuOpen && "rotate-180")} />
@@ -271,7 +271,7 @@ export function ChatInput({
                                                 <span className="font-semibold text-[var(--text-color)]">4o-mini</span>
                                                 <span className="text-[10px] text-[var(--text-secondary)]">Standard enterprise model</span>
                                             </div>
-                                            {selectedModel === '4o-mini' && <Check className="w-3.5 h-3.5 text-teal-500" />}
+                                            {selectedModel === '4o-mini' && <Check className="w-3.5 h-3.5 text-[#D25353]" />}
                                         </button>
                                     </div>
 
@@ -316,7 +316,7 @@ export function ChatInput({
                             disabled={!query.trim() && !selectedFile}
                             className={cn(
                                 "p-2.5 rounded-full transition-all",
-                                (query.trim() || selectedFile) ? "bg-[var(--color-powerede-teal)] text-white hover:bg-[var(--color-powerede-teal-hover)] shadow-lg" : "bg-[var(--input-bg)] text-[var(--text-secondary)] opacity-50"
+                                (query.trim() || selectedFile) ? "bg-[var(--color-nexus-coral)] text-white hover:bg-[var(--color-nexus-coral-hover)] shadow-lg" : "bg-[var(--input-bg)] text-[var(--text-secondary)] opacity-50"
                             )}
                         >
                             <Send className="w-4 h-4" />
@@ -326,7 +326,7 @@ export function ChatInput({
             </div>
 
             <div className="text-center mt-2.5 text-[8px] font-bold text-[var(--text-secondary)] opacity-30 tracking-[0.3em] uppercase">
-                Powerede GenAI Assistant • v1.0
+                Nexus AI Assistant • v1.0
             </div>
         </div>
     );
